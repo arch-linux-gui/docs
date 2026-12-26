@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-You can keep Windows or another Linux distribution and install ALG next to it. ALG's GRUB boot menu then lists both, because ALG enables os-prober (`GRUB_DISABLE_OS_PROBER=false` in `/etc/default/grub`), which looks for other operating systems when the boot menu is generated.
+You can keep Windows or another Linux distribution and install ALG next to it. This is called dual booting: at each start you choose which system to run. ALG's boot loader, GRUB, shows a menu at startup. That menu then lists both systems, because ALG enables os-prober (`GRUB_DISABLE_OS_PROBER=false` in `/etc/default/grub`), which looks for other operating systems when the boot menu is generated.
 
 :::caution
 Changing partitions can lose data if something goes wrong. [Back up](/installation/before-you-install/#back-up-your-data) both systems first.

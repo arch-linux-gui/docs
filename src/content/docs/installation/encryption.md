@@ -19,7 +19,7 @@ With **Erase disk**, **Install alongside** or **Replace a partition**:
 2. Enter your passphrase under **Passphrase** and again under **Confirm passphrase**.
 3. Continue with the rest of the installer as usual.
 
-The installer creates a LUKS1-encrypted partition for ALG and formats it with the filesystem you chose (ext4, btrfs or xfs). `/boot`, which holds the kernel, is inside it, so it is encrypted too. If you chose a swap partition, it is encrypted as well. Only the EFI system partition, which holds the boot loader, stays unencrypted.
+The installer creates a LUKS1-encrypted partition for ALG and formats it with the filesystem you chose (ext4, btrfs or xfs). `/boot`, which holds the kernel (the core of the operating system), is inside it, so it is encrypted too. If you chose a swap partition, it is encrypted as well. Only the EFI system partition, which holds the boot loader, stays unencrypted.
 
 ## Encrypt in manual partitioning
 
@@ -32,7 +32,7 @@ Manual partitioning does not offer LVM.
 ## Starting an encrypted system
 
 1. When the computer starts, GRUB asks for the passphrase before it shows the boot menu. Type it and press <kbd>Enter</kbd>. Unlocking can take several seconds; this is normal.
-2. The boot menu appears and ALG starts. The installer adds a key file to the system's initramfs, so you are not asked for the passphrase a second time.
+2. The boot menu appears and ALG starts. The installer adds a key file to the system's initramfs (a small file system that the kernel loads first, to prepare the real system), so you are not asked for the passphrase a second time.
 
 :::tip
 At the GRUB prompt the keyboard uses the US layout, whatever layout you chose in the installer. If your passphrase has characters that sit elsewhere on your keyboard, type them where they are on a US keyboard, or choose a passphrase that types the same on both.

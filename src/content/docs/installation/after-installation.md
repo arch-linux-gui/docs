@@ -10,7 +10,7 @@ sidebar:
 1. Remove the USB stick when the computer restarts. If the computer starts the USB stick again, choose your disk in the firmware's boot menu or move it up in the boot order.
 2. If you [encrypted](/installation/encryption/) the system, enter your passphrase when GRUB asks for it.
 3. The GRUB boot menu appears (see below) and starts ALG after 5 seconds.
-4. Log in with the user name and password you chose in the installer, unless you turned on automatic login.
+4. Log in with the user name and password you chose in the installer.
 5. The Archer welcome app opens. To stop it opening at every login, clear its **AutoStart** box.
 
 ## The boot menu
@@ -18,7 +18,7 @@ sidebar:
 ALG's GRUB menu has these entries:
 
 - **ALG**: starts ALG. This is the default.
-- **Advanced options for ALG**: a submenu with **ALG, with Linux linux** (the same as the first entry) and **ALG, with Linux linux (fallback initramfs)**. The fallback entry starts with a larger initramfs that is not tailored to your hardware; use it if the normal entry fails after a hardware change.
+- **Advanced options for ALG**: a submenu with **ALG, with Linux linux** (the same as the first entry) and **ALG, with Linux linux (fallback initramfs)**. The initramfs is a small file system that the kernel loads first, to prepare the real system. The fallback entry starts with a larger initramfs that is not tailored to your hardware; use it if the normal entry fails after a hardware change.
 - Other operating systems found on the computer, for example **Windows Boot Manager** (see [Dual booting](/installation/dual-boot/)).
 - **UEFI Firmware Settings**: restarts into your computer's firmware setup. Only on UEFI computers.
 
@@ -26,7 +26,7 @@ ALG's GRUB menu has these entries:
 
 The live system carries drivers and settings for every kind of computer, plus some that only make sense while installing. At the end of the installation (the **Finalizing your installation** step) the installer removes what your installed system does not need:
 
-- **Processor microcode.** The live system includes microcode updates for both Intel and AMD processors. The installed system keeps only the package for your processor (`intel-ucode` or `amd-ucode`).
+- **Processor microcode.** Microcode is a small fix-up program that the processor loads at startup to correct its own bugs. The live system includes microcode updates for both Intel and AMD processors. The installed system keeps only the package for your processor (`intel-ucode` or `amd-ucode`).
 - **NVIDIA driver.** Depends on how you started the live system; see [NVIDIA graphics](#nvidia-graphics).
 - **Live-session settings.** The live user's passwordless administrator access and automatic login are removed, and the installer program itself is uninstalled. On your installed system, `sudo` asks for your password.
 - **Remote access and cloud setup.** The live ISO enables an SSH server and cloud-init for remote and automated installs. The installed system has both turned off. The SSH server is still installed; to use it, run `sudo systemctl enable --now sshd`.
@@ -43,7 +43,7 @@ To install the NVIDIA driver later, or a legacy driver for an older card, open A
 
 ## Update the system
 
-The installed system has the package versions from the ISO. Connect to the internet and update it before anything else:
+The installed system has the package versions from the ISO. Connect to the internet and update it before anything else. This command downloads the latest package lists and upgrades every installed package:
 
 ```sh
 sudo pacman -Syu
