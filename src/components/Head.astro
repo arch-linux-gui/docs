@@ -1,23 +1,21 @@
 ---
 import Default from "@astrojs/starlight/components/Head.astro";
-// Import astro props types directly instead of using deprecated starlight props
-interface Props {
-  id: string;
-  slug: string;
-  // Add other props as needed
-}
 
-// Get the URL of the generated image for the current page using its
-// ID and replace the file extension with `.png`.
-// Add safety check for id prop
-const ogImageUrl = Astro.props.id ? new URL(
-  `/og/${Astro.props.id.replace(/\.\w+$/, ".png")}`,
+// Component overrides receive no props since Starlight 0.33; page data lives
+// in `Astro.locals.starlightRoute`.
+const { id } = Astro.locals.starlightRoute;
+
+// Get the URL of the generated image for the current page using its ID and
+// replace the file extension with `.png`. The image route lives under `base`.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const ogImageUrl = new URL(
+  `${base}og/${(id || "index").replace(/\.\w+$/, "")}.png`,
   Astro.site
-) : null;
+);
 ---
 
 <!-- Render the default <Head/> component. -->
-<Default {...Astro.props}><slot /></Default>
+<Default><slot /></Default>
 
 <!-- Render the <meta/> tags for the Open Graph images. -->
 <title>Arka Linux GUI</title>
