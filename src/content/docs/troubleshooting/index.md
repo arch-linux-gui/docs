@@ -6,7 +6,7 @@ sidebar:
   label: Overview
 ---
 
-Each page in this section starts from what you see (an error message, a black screen, a failed build), explains the usual cause and walks you through the fix.
+Each page in this section starts from what you see, such as an error message, a black screen or a failed build. It then explains the usual cause and gives the steps of the fix.
 
 | Problem | Page |
 | --- | --- |
@@ -18,4 +18,4 @@ Each page in this section starts from what you see (an error message, a black sc
 | An AUR package fails to build in Explorer, or won't start after installing | [AUR builds in Explorer](/troubleshooting/aur-builds/) |
 | None of the above helped | [Getting help and reporting bugs](/troubleshooting/getting-help/) |
 
-ALG is based on Arch Linux, so most fixes from the [Arch Wiki](https://wiki.archlinux.org/) work on ALG too. These pages link to the relevant Arch Wiki articles.
+ALG is based on Arch Linux. For this reason, most fixes from the [Arch Wiki](https://wiki.archlinux.org/) work on ALG too. These pages link to the Arch Wiki articles that go into more detail.

@@ -7,93 +7,136 @@ sidebar:
 
 import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
+Booting is the process in which a computer starts an operating system. First the **firmware** runs: this is the program built into the computer that starts before anything else. Modern computers use UEFI firmware; older ones use BIOS, also called legacy mode. The firmware starts a **boot loader**, a small program that loads the operating system. ALG's boot loader is GRUB.
+
 ## The live USB doesn't start
 
 ### The computer ignores the USB stick or refuses to boot it
 
-**Cause:** Secure Boot is turned on. Like the Arch Linux installation images, the ALG ISO doesn't support Secure Boot.
+**Cause:** Secure Boot is turned on. Secure Boot is a firmware setting that only starts boot loaders signed with a key the firmware trusts. Like the Arch Linux installation images, the ALG ISO doesn't support Secure Boot.
 
-**Fix:** Open your firmware settings (usually by pressing <kbd>F2</kbd>, <kbd>Del</kbd> or <kbd>F10</kbd> right after power-on), disable Secure Boot, save and restart. Then choose the USB stick from the firmware's boot menu. The installed system doesn't use Secure Boot either, so leave it off. See [Disabling Secure Boot](https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#Disabling_Secure_Boot) on the Arch Wiki.
+**Fix:**
+
+<Steps>
+
+1. Restart the computer and open the firmware settings. On most computers you press <kbd>F2</kbd>, <kbd>Del</kbd> or <kbd>F10</kbd> right after power-on.
+2. Disable Secure Boot.
+3. Save the settings and restart.
+4. Choose the USB stick from the firmware's boot menu.
+
+</Steps>
+
+The installed system doesn't use Secure Boot either, so leave it off. See [Disabling Secure Boot](https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#Disabling_Secure_Boot) on the Arch Wiki.
 
 ### The USB stick was written but doesn't show up, or stops with an error early on
 
-**Cause:** the ISO was copied onto the stick as a file, or the writing tool changed its layout.
+**Cause:** the ISO was copied onto the stick as a file, or the writing tool changed its layout. An ISO is a disk image: one file that holds the exact contents of a whole disk. It only boots when it is written to the stick byte for byte.
 
-**Fix:** write the image to the whole stick, byte for byte:
+**Fix:** write the image to the whole stick again.
 
-- **On Linux:** use `dd`, replacing `/dev/sdX` with your USB stick (check with `lsblk`; this erases the stick):
+- **On Linux,** use `dd`. This command erases the USB stick and copies the ISO onto it byte for byte:
 
   ```sh
   sudo dd bs=4M if=alg-plasma-2026.12-x86_64.iso of=/dev/sdX conv=fsync oflag=direct status=progress
   ```
 
-- **With Rufus on Windows:** if the stick doesn't boot in Rufus's default *ISO Image mode*, write it again and choose **DD Image mode** when Rufus asks.
+  Replace `/dev/sdX` with the name of your USB stick. Run `lsblk` first to find it, because `dd` erases whatever disk you name.
+
+- **With Rufus on Windows:** if the stick doesn't boot after Rufus's default *ISO Image mode*, write it again and choose **DD Image mode** when Rufus asks.
 
 The Arch Wiki's [USB flash installation medium](https://wiki.archlinux.org/title/USB_flash_installation_medium) article lists other tools and methods.
 
 ### The boot menu appears, but the screen goes black or freezes after choosing an entry
 
-**Cause:** the graphics driver chosen by that entry doesn't work with your graphics card.
+**Cause:** the graphics driver chosen by that entry doesn't work with your graphics card. A graphics driver is the software that lets the system use the graphics card.
 
-**Fix:** try the other entry. The live USB's boot menu has two entries that differ only in the graphics driver:
+**Fix:** restart and try the other entry. The live USB's boot menu has two entries that differ only in the graphics driver:
 
 - **ALG with free and open source graphics drivers (nouveau)**: the default. Use it for Intel and AMD graphics, in virtual machines, and for NVIDIA cards older than GTX 16 / RTX 20.
 - **ALG with NVIDIA drivers (GTX 16 / RTX 20 and newer)**: NVIDIA's driver, for GeForce GTX 16 and RTX 20 series cards and newer.
 
 On BIOS (legacy) computers the same two entries are called **ALG installer (x86_64, BIOS), FOSS GPU DRIVERS** and **ALG installer (x86_64, BIOS), NVIDIA GTX 16 / RTX 20 AND NEWER**. The entry you boot also decides which graphics driver the installed system keeps; see [Graphics and NVIDIA](/troubleshooting/graphics/).
 
-If neither entry gives you a picture, add the `nomodeset` kernel parameter, which turns off kernel mode setting and falls back to a basic display:
+If neither entry gives you a picture, add the `nomodeset` kernel parameter. A kernel parameter is an option that the boot loader passes to the Linux kernel, the core of the operating system. `nomodeset` turns off kernel mode setting, which is how the kernel's graphics driver sets the screen resolution, and falls back to a basic display.
 
 <Steps>
 
-1. In the boot menu, highlight the entry and press <kbd>e</kbd> (UEFI) or <kbd>Tab</kbd> (BIOS) to edit it.
-2. Add `nomodeset` at the end of the line that starts with `linux` (UEFI) or of the options line (BIOS).
+1. In the boot menu, highlight the entry. Press <kbd>e</kbd> (UEFI) or <kbd>Tab</kbd> (BIOS) to edit it.
+
+   ![GRUB's edit screen for the nouveau entry, showing the line that starts with linux and ends with the kernel parameters copytoram=n, nvme_load=yes and quiet.](../../../assets/screenshots/boot/edit_grub_options.png)
+
+2. Move to the end of the line that starts with `linux` (UEFI) or of the options line (BIOS). Type a space and `nomodeset`.
 3. Press <kbd>Ctrl</kbd>+<kbd>X</kbd> or <kbd>F10</kbd> (UEFI) or <kbd>Enter</kbd> (BIOS) to boot.
 
 </Steps>
 
-`nomodeset` is a troubleshooting aid, not a fix: the desktop runs without graphics acceleration. See [Kernel mode setting](https://wiki.archlinux.org/title/Kernel_mode_setting#Disabling_modesetting) on the Arch Wiki.
+The change lasts for this one start only. `nomodeset` is a troubleshooting aid, not a fix: the desktop runs without graphics acceleration. See [Kernel mode setting](https://wiki.archlinux.org/title/Kernel_mode_setting#Disabling_modesetting) on the Arch Wiki.
 
 ## The installed system doesn't start
 
 ### GRUB shows `grub rescue>` or `error: ... not found`, or the firmware says no bootable device
 
-**Cause:** GRUB or its configuration is missing or damaged, often after another operating system or a firmware update rewrote the boot loader or the boot entries.
+**Cause:** GRUB or its configuration is missing or damaged. This often happens after another operating system or a firmware update rewrote the boot loader or the boot entries.
 
-**Fix:** start the ALG live USB, enter the installed system with `arch-chroot` and reinstall GRUB, as described in [Repair the installed system from the live USB](#repair-the-installed-system-from-the-live-usb) below.
-
-### The GRUB menu appears, but the system fails while starting
-
-**Cause:** usually a broken kernel image or initramfs, for example after an update was interrupted.
-
-**Fix:** if the GRUB menu has an advanced-options submenu, try the entry with *fallback initramfs* there. Then use the live USB to [repair the installed system](#repair-the-installed-system-from-the-live-usb) and run a full update, which rebuilds the initramfs:
-
-```sh
-pacman -Syu
-mkinitcpio -P
-```
-
-### The computer starts Windows or the firmware menu instead of ALG
-
-**Cause:** the UEFI boot entry for ALG was removed or moved down the boot order, for example by a firmware update or a Windows update.
-
-**Fix:** open the firmware's boot menu and pick the disk ALG is installed on. The installer also puts a copy of GRUB at the firmware's fallback path (`EFI/Boot/bootx64.efi` on the EFI system partition), which most firmware starts when you choose the disk itself. To make ALG the default again, [recreate its boot entry](#restore-the-uefi-boot-entry).
-
-## Repair the installed system from the live USB
-
-The live USB has everything you need to repair an installed system: `arch-chroot` mounts the installed system and gives you a root shell inside it. Boot the live USB **in the same mode** (UEFI or BIOS) as the installed system, then open a terminal.
+**Fix:**
 
 <Steps>
 
-1. Find the installed system's partitions:
+1. Start the ALG live USB.
+2. Enter the installed system with `arch-chroot`, as described in [Repair the installed system from the live USB](#repair-the-installed-system-from-the-live-usb) below.
+3. [Reinstall GRUB](#reinstall-grub).
+
+</Steps>
+
+### The GRUB menu appears, but the system fails while starting
+
+**Cause:** usually a broken kernel image or initramfs, for example after an update was interrupted. The initramfs is a small file system that the kernel loads first; it holds what the kernel needs to find and start the rest of the system.
+
+**Fix:**
+
+<Steps>
+
+1. If the GRUB menu has an advanced-options submenu, open it and try the entry with *fallback initramfs*. If the system starts, you can run the next steps there instead of from the live USB.
+2. Otherwise, start the live USB and [enter the installed system](#repair-the-installed-system-from-the-live-usb).
+3. Run a full update, then rebuild the initramfs for every installed kernel:
+
+   ```sh
+   pacman -Syu
+   mkinitcpio -P
+   ```
+
+</Steps>
+
+### The computer starts Windows or the firmware menu instead of ALG
+
+**Cause:** the UEFI boot entry for ALG was removed or moved down the boot order, for example by a firmware update or a Windows update. A boot entry is a record in the firmware that says which boot loader to start.
+
+**Fix:**
+
+<Steps>
+
+1. Open the firmware's boot menu and pick the disk ALG is installed on. The installer also puts a copy of GRUB at the firmware's fallback path (`EFI/Boot/bootx64.efi` on the EFI system partition). Most firmware starts this copy when you choose the disk itself.
+2. To make ALG the default again, [recreate its boot entry](#restore-the-uefi-boot-entry).
+
+</Steps>
+
+## Repair the installed system from the live USB
+
+The live USB has the tools to repair an installed system. The main one is `arch-chroot`. It opens a root shell inside the installed system, so the commands you type act on the installed system and not on the live USB. Root is the administrator account, and a shell is the command line in a terminal. This is called a chroot (from "change root").
+
+Boot the live USB **in the same mode** (UEFI or BIOS) as the installed system, because GRUB is installed differently in each mode. Then open a terminal.
+
+<Steps>
+
+1. List the disks and partitions with their file systems:
 
    ```sh
    lsblk -f
    ```
 
-   Look for the root partition (ext4, btrfs or xfs) and, on UEFI systems, the EFI system partition (vfat, a few hundred MB). The examples below use `/dev/nvme0n1p2` for root and `/dev/nvme0n1p1` for the EFI system partition; use your own.
+   A partition is a separate part of a disk that the computer treats like its own drive. Look for the root partition (ext4, btrfs or xfs). On UEFI systems, also look for the EFI system partition (vfat, a few hundred MB): it holds the boot loader. The examples below use `/dev/nvme0n1p2` for root and `/dev/nvme0n1p1` for the EFI system partition. Use your own names.
 
-2. Mount the root partition on `/mnt`.
+2. Mount the root partition on `/mnt`. Mounting makes a partition's files appear in a folder.
 
    <Tabs>
    <TabItem label="ext4 or xfs">
@@ -105,7 +148,7 @@ The live USB has everything you need to repair an installed system: `arch-chroot
    </TabItem>
    <TabItem label="btrfs">
 
-   ALG's btrfs layout keeps the system in subvolumes: `@` is `/`, `@home` is `/home`, `@cache` is `/var/cache` and `@log` is `/var/log`. Mount `@` first, then the others:
+   ALG's btrfs layout keeps the system in subvolumes, which are separate folders inside one btrfs partition that can be mounted on their own: `@` is `/`, `@home` is `/home`, `@cache` is `/var/cache` and `@log` is `/var/log`. Mount `@` first, then the others:
 
    ```sh
    sudo mount -o subvol=@ /dev/nvme0n1p2 /mnt
@@ -119,15 +162,15 @@ The live USB has everything you need to repair an installed system: `arch-chroot
    </TabItem>
    </Tabs>
 
-3. On UEFI systems, mount the EFI system partition. ALG mounts it at `/boot/efi`:
+3. If you created a separate `/boot` partition during installation, mount it on `/mnt/boot` now.
+
+4. On UEFI systems, mount the EFI system partition. ALG mounts it at `/boot/efi`:
 
    ```sh
    sudo mount /dev/nvme0n1p1 /mnt/boot/efi
    ```
 
-   If you created a separate `/boot` partition during installation, mount it on `/mnt/boot` before this step.
-
-4. Enter the installed system:
+5. Enter the installed system:
 
    ```sh
    sudo arch-chroot /mnt
@@ -135,7 +178,7 @@ The live USB has everything you need to repair an installed system: `arch-chroot
 
    You are now root inside the installed system. Run the repair commands below without `sudo`.
 
-5. When you are done, leave and unmount everything, then restart without the USB stick:
+6. When you are done, leave the chroot, unmount everything and restart. Remove the USB stick while the computer restarts.
 
    ```sh
    exit
@@ -147,7 +190,7 @@ The live USB has everything you need to repair an installed system: `arch-chroot
 
 ### Reinstall GRUB
 
-Inside the chroot, reinstall GRUB and regenerate its menu.
+Inside the chroot, reinstall GRUB and regenerate its menu. `grub-install` copies the boot loader into place; `grub-mkconfig` writes the menu file that lists the systems GRUB can start.
 
 <Tabs>
 <TabItem label="UEFI">
@@ -174,7 +217,12 @@ grub-mkconfig -o /boot/grub/grub.cfg
 
 ### Regenerate the GRUB menu
 
-After changing `/etc/default/grub` (for example to add a kernel parameter permanently to `GRUB_CMDLINE_LINUX_DEFAULT`), or when another operating system is missing from the menu, regenerate the menu. On a running ALG system:
+Regenerate the menu in two cases:
+
+- after you change `/etc/default/grub`, for example to add a kernel parameter permanently to `GRUB_CMDLINE_LINUX_DEFAULT`;
+- when another operating system is missing from the menu.
+
+On a running ALG system, this command rewrites the menu file:
 
 ```sh
 sudo grub-mkconfig -o /boot/grub/grub.cfg
@@ -184,10 +232,19 @@ ALG enables `os-prober`, so `grub-mkconfig` adds other operating systems it find
 
 ### Restore the UEFI boot entry
 
-Reinstalling GRUB as shown above recreates the entry, named **ALG**. To add it back without reinstalling GRUB, use `efibootmgr` (from the live USB or the installed system), giving the disk and the partition number of the EFI system partition:
+Reinstalling GRUB as shown above recreates the entry, named **ALG**. To add the entry back without reinstalling GRUB, use `efibootmgr`, from the live USB or the installed system.
 
-```sh
-sudo efibootmgr --create --disk /dev/nvme0n1 --part 1 --loader '\EFI\ALG\grubx64.efi' --label ALG
-```
+<Steps>
 
-Run `efibootmgr` on its own to list the entries and the boot order. Some firmware refuses changes to the boot order until you turn off a setting such as *Boot Order Lock*. See [GRUB](https://wiki.archlinux.org/title/GRUB) on the Arch Wiki for more.
+1. Find the disk and the partition number of the EFI system partition with `lsblk -f`. In `/dev/nvme0n1p1`, the disk is `/dev/nvme0n1` and the partition number is `1`.
+2. Create the entry. This command tells the firmware to start ALG's GRUB from that partition:
+
+   ```sh
+   sudo efibootmgr --create --disk /dev/nvme0n1 --part 1 --loader '\EFI\ALG\grubx64.efi' --label ALG
+   ```
+
+3. Run `efibootmgr` on its own to list the entries and the boot order, and check that **ALG** is there.
+
+</Steps>
+
+Some firmware refuses changes to the boot order until you turn off a setting such as *Boot Order Lock*. See [GRUB](https://wiki.archlinux.org/title/GRUB) on the Arch Wiki for more.
