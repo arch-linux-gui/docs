@@ -4,22 +4,34 @@ description: Guides for installing, using and contributing to Arka Linux GUI (AL
 template: splash
 hero:
   title: Arka Linux GUI documentation
-  tagline: Arch Linux, ready to use. Install ALG with KDE Plasma, GNOME or Xfce, keep it running, and help build it.
+  tagline: "This documentation adds to the Arch Wiki. It explains what is specific to ALG: installing it, its own apps, and how the project is built."
   image:
     file: ../../assets/alg-logo.png
     alt: Arka Linux GUI logo
   actions:
+    - text: Download ALG
+      link: https://arkalinuxgui.org/downloads
+      icon: download
+      variant: primary
+      attrs:
+        iconPlacement: start
     - text: Get started
       link: /getting-started/
-      icon: rocket
-      variant: primary
+      icon: right-arrow
+      variant: secondary
     - text: Install ALG
       link: /installation/
       icon: right-arrow
       variant: minimal
 ---
 
-import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<Aside title="General Arch Linux topics">
+  ALG is Arch Linux underneath, with KDE Plasma, GNOME or XFCE. For pacman,
+  systemd, hardware support and anything else that isn't specific to ALG, see
+  the [Arch Wiki](https://wiki.archlinux.org/).
+</Aside>
 
 ## Browse the docs
 
