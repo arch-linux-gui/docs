@@ -1,55 +1,80 @@
-# Starlight Starter Kit: Basics
+# Arka Linux GUI documentation
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+Source of <https://docs.arkalinuxgui.org>, the documentation for Arka Linux
+GUI (ALG). Built with [Astro](https://astro.build) and
+[Starlight](https://starlight.astro.build).
 
+## Preview locally
+
+Needs Node.js 22.23.4 or newer.
+
+```sh
+npm ci
+npm run dev       # http://localhost:4321, reloads as you edit
+npm run build     # astro check + production build into dist/
+npm run preview   # serve dist/
 ```
-npm create astro@latest -- --template starlight
+
+## Adding a page
+
+Pages are Markdown (`.md`) or MDX (`.mdx`) files in `src/content/docs/`. Each
+section is a folder, and its sidebar group lists every file in it, so adding a
+file adds a page:
+
+| Section | Folder |
+| --- | --- |
+| Getting Started | `getting-started/` |
+| Installation | `installation/` |
+| Troubleshooting | `troubleshooting/` |
+| Contributing | `contributing/` |
+| Developer Docs | `developer/archer/`, `developer/explorer/` |
+
+Developer Docs is the exception: put pages in `developer/archer/` or
+`developer/explorer/`. A new file directly in `developer/` (or a new app's
+folder) also needs an entry in the `sidebar` list in `astro.config.mjs`.
+
+Start each file with frontmatter. `title` is required; `description` is used
+for search results and link previews; `sidebar.order` sorts pages within a
+section (lower comes first, each section's `index.md` overview is `0`):
+
+```md
+---
+title: Installing on UEFI systems
+description: Boot the ALG ISO on a UEFI machine and install it.
+sidebar:
+  order: 2
+---
+
+Page content in Markdown.
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/starlight/tree/main/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/starlight/tree/main/examples/basics)
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/withastro/starlight&create_from_path=examples/basics)
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwithastro%2Fstarlight%2Ftree%2Fmain%2Fexamples%2Fbasics&project-name=my-starlight-docs&repository-name=my-starlight-docs)
+The file path is the URL: `installation/uefi.md` becomes
+`/installation/uefi/`. Link between pages with root-relative URLs like
+`/installation/uefi/`. Put images in `src/assets/` and reference them with a
+relative path. Starlight's
+[authoring guide](https://starlight.astro.build/guides/authoring-content/)
+covers asides, code blocks, tabs and other components (in `.mdx` files).
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Deployment
 
-## 🚀 Project Structure
+Every push to `main` builds the site and deploys it to GitHub Pages
+(`.github/workflows/deploy.yml`; it can also be run by hand from the Actions
+tab). The site is served at `https://docs.arkalinuxgui.org`: `public/CNAME`
+sets the custom domain, and the site is at the domain root (no `base` path).
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
+Each page links to "Edit page" on GitHub and shows its last-updated date from
+the git history.
+
+## Project layout
 
 ```
 .
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   ├── docs/
-│   │   └── config.ts
-│   └── env.d.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
+├── astro.config.mjs        site URL, sidebar, Starlight options
+├── public/                 copied as is (CNAME, favicon)
+└── src/
+    ├── assets/             images used by pages
+    ├── components/Head.astro   adds the per-page Open Graph image
+    ├── content/docs/       the pages
+    ├── pages/og/           generates the Open Graph images
+    └── styles/custom.css   ALG colours
 ```
-
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
-
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
-
-Static assets, like favicons, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
