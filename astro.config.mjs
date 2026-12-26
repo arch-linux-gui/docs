@@ -29,6 +29,13 @@ export default defineConfig({
           label: "GitHub",
           href: "https://github.com/arch-linux-gui",
         },
+        {
+          // Back to the main site (downloads, news). Shown as an icon in the
+          // header; the label is read by screen readers.
+          icon: "external",
+          label: "Arka Linux GUI website",
+          href: "https://arkalinuxgui.org",
+        },
       ],
       // Each section is a folder under src/content/docs/. Its pages are listed
       // automatically, ordered by `sidebar.order` in their frontmatter.

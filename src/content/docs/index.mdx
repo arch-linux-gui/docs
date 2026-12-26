@@ -1,98 +1,57 @@
 ---
-title: Welcome to Arka Linux GUI
-description: Discover everything you need to get started with Arka Linux GUI.
+title: Arka Linux GUI documentation
+description: Guides for installing, using and contributing to Arka Linux GUI (ALG), an Arch-based Linux distribution.
 template: splash
 hero:
-  tagline: Experience the simplicity and power of Arka Linux GUI.
+  title: Arka Linux GUI documentation
+  tagline: Arch Linux, ready to use. Install ALG with KDE Plasma, GNOME or Xfce, keep it running, and help build it.
   image:
     file: ../../assets/alg-logo.png
+    alt: Arka Linux GUI logo
   actions:
-    - text: Get Started
-      link: /docs/guides/example/
+    - text: Get started
+      link: /getting-started/
       icon: rocket
       variant: primary
-    - text: Explore Features
-      link: /docs/reference/example/
+    - text: Install ALG
+      link: /installation/
       icon: right-arrow
+      variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-## Elevate Your Linux Experience
-
-<CardGrid stagger>
-  <Card title="Lightning-Fast Setup" icon="rocket">
-    Go from installation to a fully functional system in minutes with our
-    streamlined [Quick Start Guide](/docs/guides/quickstart/).
-  </Card>
-  <Card title="Tailored for You" icon="puzzle">
-    Customize every aspect of your system with our powerful [Configuration
-    Tools](/docs/guides/customization/).
-  </Card>
-  <Card title="Developer's Paradise" icon="terminal">
-    Access a rich set of development tools and environments, pre-configured for
-    optimal performance.
-  </Card>
-  <Card title="Community-Driven" icon="users">
-    Join a vibrant ecosystem of users and contributors. [Get
-    involved](/docs/community/) and shape the future of Arka Linux GUI.
-  </Card>
-</CardGrid>
-
-## Why Choose Arka Linux GUI?
-
-- **Simplified User Experience**: Built with a beginner-friendly interface while retaining Arch's flexibility.
-- **Powerful Tools**: Preloaded with essential apps for developers, creators, and power users.
-- **Customizability**: Tailor your experience to suit your needs with limitless customization options.
-- **Active Community**: Get support, share ideas, and contribute to the vibrant Arka Linux community.
-
-## Get Started in 3 Easy Steps
-
-1. **Download**: Grab the latest Arka Linux GUI ISO from our [downloads page](/docs/download/).
-2. **Install**: Follow our [step-by-step installation guide](/docs/guides/installation/) to set up your system.
-3. **Explore**: Dive into our [documentation](/docs) to unlock the full potential of your new Arka Linux GUI system.
-
-## Latest News
-
-{/* Consider integrating a dynamic news feed here */}
-
-- **New Release**: Arka Linux GUI 2023.06 is out! Featuring kernel 6.3 and the latest GNOME 44.
-- **Community Spotlight**: Check out the winning themes from our recent customization contest.
-- **Tutorial**: Learn how to set up a full development environment for web development in 10 minutes.
-
-## Join the Arka Linux GUI Community
+## Browse the docs
 
 <CardGrid>
   <LinkCard
-    title="Forum"
-    icon="chat"
-    href="https://forum.arkalinuxgui.org"
-    target="_blank"
-    rel="noopener noreferrer"
-    description="Get help, share tips, and discuss with fellow users in our Community Forum."
+    title="Getting Started"
+    href="/getting-started/"
+    description="What ALG is, which edition to choose and where to download it."
   />
   <LinkCard
-    title="Social Media"
-    icon="twitter"
-    href="https://twitter.com/ArkaLinuxGUI"
-    target="_blank"
-    rel="noopener noreferrer"
-    description="Follow us on Twitter for the latest updates and tips."
+    title="Installation"
+    href="/installation/"
+    description="Write the ISO to a USB stick, boot it and run the installer."
   />
   <LinkCard
-    title="Contribute"
-    icon="github"
-    href="https://github.com/arka-linux-gui"
-    target="_blank"
-    rel="noopener noreferrer"
-    description="Help improve Arka Linux GUI by contributing on GitHub."
+    title="Troubleshooting"
+    href="/troubleshooting/"
+    description="Fixes for boot, install, driver and update problems."
   />
   <LinkCard
-    title="Donate"
-    icon="heart"
-    href="https://arkalinuxgui.org/donate"
-    target="_blank"
-    rel="noopener noreferrer"
-    description="Support the project and help us keep Arka Linux GUI free for everyone."
+    title="Contributing"
+    href="/contributing/"
+    description="Report bugs, and contribute code, packages or docs."
+  />
+  <LinkCard
+    title="Developer Docs"
+    href="/developer/"
+    description="Internals of Archer, the welcome app, and Explorer, the app store."
+  />
+  <LinkCard
+    title="arkalinuxgui.org"
+    href="https://arkalinuxgui.org"
+    description="The main website: downloads, news and the project's background."
   />
 </CardGrid>
