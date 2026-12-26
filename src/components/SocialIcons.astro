@@ -1,0 +1,36 @@
+---
+import Default from "@astrojs/starlight/components/SocialIcons.astro";
+
+// Starlight renders SocialIcons in the header on wide screens and at the
+// bottom of the mobile menu, so these links show up in both places.
+---
+
+<a class="site-link" href="https://arkalinuxgui.org">Website</a>
+<a class="site-link download" href="https://arkalinuxgui.org/downloads">
+  Download
+</a>
+<Default />
+
+<style>
+  .site-link {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-white);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-link:hover {
+    color: var(--sl-color-text-accent);
+  }
+  .download {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999rem;
+    /* Same dark text on the ALG orange in both themes (contrast > 7:1). */
+    background-color: var(--sl-color-accent);
+    color: #201a18;
+  }
+  .download:hover {
+    background-color: var(--sl-color-accent-low);
+    color: #201a18;
+  }
+</style>

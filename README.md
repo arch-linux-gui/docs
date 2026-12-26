@@ -51,7 +51,9 @@ Page content in Markdown.
 The file path is the URL: `installation/uefi.md` becomes
 `/installation/uefi/`. Link between pages with root-relative URLs like
 `/installation/uefi/`. Put images in `src/assets/` and reference them with a
-relative path. Starlight's
+relative path, so the build resizes them and converts them to WebP.
+Screenshots are in `src/assets/screenshots/`; its `README.md` lists what
+each one shows. Starlight's
 [authoring guide](https://starlight.astro.build/guides/authoring-content/)
 covers asides, code blocks, tabs and other components (in `.mdx` files).
 
@@ -72,8 +74,11 @@ the git history.
 ├── astro.config.mjs        site URL, sidebar, Starlight options
 ├── public/                 copied as is (CNAME, favicon)
 └── src/
-    ├── assets/             images used by pages
-    ├── components/Head.astro   adds the per-page Open Graph image
+    ├── assets/             images used by pages (screenshots/)
+    ├── components/         overrides of Starlight components:
+    │   ├── Head.astro          per-page Open Graph image
+    │   ├── SocialIcons.astro   "Website" and "Download" header links
+    │   └── Footer.astro        note linking to the website and Arch Wiki
     ├── content/docs/       the pages
     ├── pages/og/           generates the Open Graph images
     └── styles/custom.css   ALG colours

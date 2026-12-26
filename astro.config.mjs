@@ -20,21 +20,19 @@ export default defineConfig({
         src: "./src/assets/alg-logo.png",
       },
       components: {
-        // Relative path to the custom component.
+        // Adds the per-page Open Graph image.
         Head: "./src/components/Head.astro",
+        // Adds "Website" and "Download" links to arkalinuxgui.org before the
+        // GitHub icon, in the header and in the mobile menu.
+        SocialIcons: "./src/components/SocialIcons.astro",
+        // Adds a note linking to the website, its downloads and the Arch Wiki.
+        Footer: "./src/components/Footer.astro",
       },
       social: [
         {
           icon: "github",
           label: "GitHub",
           href: "https://github.com/arch-linux-gui",
-        },
-        {
-          // Back to the main site (downloads, news). Shown as an icon in the
-          // header; the label is read by screen readers.
-          icon: "external",
-          label: "Arka Linux GUI website",
-          href: "https://arkalinuxgui.org",
         },
       ],
       // Each section is a folder under src/content/docs/. Its pages are listed
