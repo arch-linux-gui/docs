@@ -76,7 +76,7 @@ Logs can contain your user name, host name, network names and similar details. R
 
 For questions, and for problems you're not sure are bugs, join the ALG community:
 
-- [Discord](https://discord.com/invite/NgAFEw9Tkf), the main support channel
+- [Discord](https://discord.gg/NgAFEw9Tkf), the main support channel
 - [Telegram](https://t.me/archlinuxgui)
 
 ### Report a bug on GitHub
