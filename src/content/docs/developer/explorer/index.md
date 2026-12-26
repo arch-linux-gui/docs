@@ -6,18 +6,20 @@ sidebar:
   label: Overview
 ---
 
-Explorer is ALG's app store: a native front end to pacman and the AUR, pre-installed on every edition. It was packaged as `alg-app-store` up to 0.3.x; the `explorer` package replaces it. These pages describe Explorer 0.5.46, the version on the `main` branch of [arch-linux-gui/explorer](https://github.com/arch-linux-gui/explorer).
+Explorer is ALG's app store. It is a graphical front end to pacman, Arch's package manager, and to the AUR (Arch User Repository), a collection of package build scripts that users share. Explorer is pre-installed on every edition. It was packaged as `alg-app-store` up to 0.3.x; the `explorer` package replaces it. These pages describe Explorer 0.5.46, the version on the `main` branch of [arch-linux-gui/explorer](https://github.com/arch-linux-gui/explorer).
+
+![Explorer's Home tab: a grid of featured packages such as firefox, gimp and vlc, each with its version and the repository it comes from.](../../../../assets/screenshots/explorer/explorer_home_page.png)
 
 ## What it does
 
 - Browse featured apps, search the enabled repositories and the AUR, list installed packages and pending updates.
-- Install, remove and update repository packages, always without partial upgrades: when updates are pending, an install becomes one `pacman -Syu --needed -- <pkg>` transaction.
-- Build AUR packages itself (no yay or paru): fetch with git, show every PKGBUILD for approval, build with makepkg as the user, install the result as root.
-- Turn on multilib, ALG's own repositories (`[alg-repo]`, `[alg-settings]`) and Chaotic-AUR from the Settings tab.
-- Check at launch whether packages can be installed (keyring, database lock, package lists, mirrors) and explain failed operations in plain language.
+- Install, remove and update repository packages, always without partial upgrades. A partial upgrade updates some packages to the newest versions while the rest of the system stays old. [Arch does not support it](https://wiki.archlinux.org/title/System_maintenance#Partial_upgrades_are_unsupported). When updates are pending, an install becomes one `pacman -Syu --needed -- <pkg>` transaction.
+- Build AUR packages itself, without an AUR helper such as yay or paru. It fetches the package with git and shows every PKGBUILD (the build script of the package) for approval. It builds with makepkg as the user, then installs the result as root.
+- Turn on multilib (Arch's 32-bit packages), ALG's own repositories (`[alg-repo]`, `[alg-settings]`) and Chaotic-AUR (prebuilt AUR packages) from the Settings tab.
+- Check at launch whether packages can be installed (keyring, database lock, package lists, mirrors), and explain failed operations in plain language.
 - Take requests from other programs: `explorer --install <pkg>...` and `explorer --settings`. Archer's Hardware and Drivers page uses this.
 
-The app itself never runs as root. Everything that needs root goes over D-Bus to `explorer-helper`, a small root service that asks polkit first.
+The app itself never runs as root. Everything that needs root goes to `explorer-helper`, a small service that runs as root. The app reaches it over D-Bus, the message system that Linux programs use to call each other. Before the helper does anything, it asks polkit, the system service that decides which user may perform which administrator action.
 
 ## Tech stack
 
@@ -25,8 +27,8 @@ The app itself never runs as root. Everything that needs root goes over D-Bus to
 |---|---|
 | Language | C++20 |
 | GUI | Qt 6 Widgets (no QML), Fusion style, Qt style sheets in `resource/styles/` |
-| Package database | libalpm (read-only in the app) |
-| AUR | AUR RPC over Qt Network; git and makepkg for builds |
+| Package database | libalpm, the C library inside pacman that reads and changes the package databases (read-only in the app) |
+| AUR | The AUR RPC (the AUR's web API for search and package info) over Qt Network; git and makepkg for builds |
 | Privileges | `explorer-helper` on the D-Bus system bus, authorized by polkit |
 | Logging | spdlog |
 | Tests | Catch2 v3 through CTest |
@@ -34,7 +36,7 @@ The app itself never runs as root. Everything that needs root goes over D-Bus to
 
 ## Libraries and targets
 
-The CMake build is split into static libraries, so the logic can be tested without widgets:
+The CMake build is split into static libraries. This way the logic can be tested without widgets, and without a display:
 
 | Target | Folder | Links | What it holds |
 |---|---|---|---|
@@ -77,18 +79,18 @@ explorer/
 | `/usr/share/applications/explorer.desktop` | Menu entry, with a Settings action (`explorer --settings`) |
 | `/usr/share/pixmaps/explorer.png` | Icon |
 
-The prefix must be `/usr`: the D-Bus and polkit files only take effect in the system directories.
+The prefix must be `/usr`, because D-Bus and polkit read their files only from the system directories. D-Bus activation means that D-Bus starts the helper the first time a program calls it.
 
 ## Packaging
 
-The PKGBUILD is in [alg-pkgbuild](https://github.com/arch-linux-gui/alg-pkgbuild) at `apps/explorer/PKGBUILD` (branch `dev`). It builds the `v$pkgver` tag, so `pkgver` must name a released version (see [Building and testing](/developer/explorer/building-and-testing/#versions-and-releases)).
+The PKGBUILD (the build script for the Arch package) is in [alg-pkgbuild](https://github.com/arch-linux-gui/alg-pkgbuild) at `apps/explorer/PKGBUILD` (branch `dev`). It builds the `v$pkgver` tag, so `pkgver` must name a released version (see [Building and testing](/developer/explorer/building-and-testing/#versions-and-releases)).
 
 - `depends`: `qt6-base`, `qt6-svg`, `pacman`, `polkit`, `spdlog`, `git`, `base-devel` (the last two for AUR builds).
 - `makedepends`: `cmake`, `catch2`.
 - `provides`, `conflicts` and `replaces`: `alg-app-store`.
 - `check()` runs `ctest` without the `helper_integration` test.
 
-At runtime Explorer also needs a polkit authentication agent (every ALG edition ships one) and the D-Bus system bus.
+At run time Explorer also needs a polkit authentication agent and the D-Bus system bus. The agent is the program that shows the password dialog; every ALG edition ships one.
 
 ## Pages in this section
 

@@ -5,7 +5,11 @@ sidebar:
   order: 6
 ---
 
-Explorer keeps its logic out of widgets so it can be tested without a display. Most features touch three places: a pure function in `core` (or `helper_core`) with a Catch2 test, a thin widget in `gui` that calls it, and, if root is needed, a narrow helper method.
+Explorer keeps its logic out of widgets, so that it can be tested without a display. Most features touch three places:
+
+- a pure function in `core` (or `helper_core`) with a Catch2 test. A pure function only computes a result from its inputs; it reads no files and changes nothing;
+- a thin widget in `gui` that calls it;
+- if root is needed, a narrow helper method: one that does exactly one thing with checked arguments.
 
 ## Where code goes
 
@@ -23,7 +27,7 @@ Rules for the split:
 - The helper (`src/daemon/`) has no Qt Gui or Widgets. Its D-Bus-free logic goes in `helper_core` so it can be unit-tested.
 - The app never elevates a process. New privileged work is a new helper method with validated arguments (see [Privilege model](/developer/explorer/privilege-model/#adding-a-privileged-operation)).
 
-When a GUI class grows logic, pull it out the way `PacmanConf`, `ProgressTracker`, `ResultView` and `PartialUpgrade` were: a function in `core` that takes, say, a `QString` or a `QVector<UpdateInfo>` and returns a value, called from a slot that only touches widgets.
+When a GUI class grows logic, move the logic out, as was done for `PacmanConf`, `ProgressTracker`, `ResultView` and `PartialUpgrade`. Write a function in `core` that takes, for example, a `QString` or a `QVector<UpdateInfo>` and returns a value. Call it from a slot (a function that runs when a connected Qt signal arrives) that only touches widgets.
 
 ## A worked example: a new pure function
 
@@ -62,7 +66,7 @@ When a GUI class grows logic, pull it out the way `PacmanConf`, `ProgressTracker
 
 4. Build, run `ctest --test-dir build --output-on-failure`, and run the [formatting check](/developer/explorer/building-and-testing/#formatting).
 
-Tests must not depend on the host: no real `/etc/pacman.conf`, no running processes, no network. Use a `QTemporaryDir`, fixture text, or the fake root and fake scripts the existing tests use.
+Tests must not depend on the host: no real `/etc/pacman.conf`, no running processes, no network. Use a `QTemporaryDir`, fixture text (prepared test input), or the fake root and fake scripts that the existing tests use.
 
 ## Conventions
 
@@ -86,18 +90,18 @@ These follow the repository's `.clang-format` and the existing code. Match the f
 ### Threads
 
 - Never block the GUI thread: no `waitForFinished()`, `QProcess::execute`, nested event loops or `processEvents()` in UI code.
-- libalpm work goes to the thread pool with `QtConcurrent::run` and a `QFutureWatcher`. The worker lambda copies its inputs and returns a value; only the watcher's slot touches widgets.
+- libalpm work goes to the thread pool with `QtConcurrent::run` and a `QFutureWatcher`. libalpm is pacman's C library, and it is not thread-safe. The worker lambda copies its inputs and returns a value. Only the watcher's slot touches widgets.
 - When the state on disk changed, ask `StateReloader` to reload; don't reopen `AlpmWrapper` yourself.
 
 ### Connections
 
-New-style `connect` only, and lambdas always take a context object:
+Use new-style `connect` only. Lambdas always take a context object: when that object is deleted, Qt disconnects the lambda, so it never runs on a deleted object.
 
 ```cpp
 connect(m_checkButton, &QPushButton::clicked, this, []() { StateReloader::instance().requestReload(); });
 ```
 
-A callback that can outlive its object captures a `QPointer` and checks it first, as `AurPipelineBackend` does:
+A callback that can outlive its object captures a `QPointer` and checks it first, as `AurPipelineBackend` does. A `QPointer` becomes null when its object is deleted:
 
 ```cpp
 // src/core/aur_pipeline_backend.cpp
@@ -113,7 +117,7 @@ m_services.findAurUpdates(
     });
 ```
 
-Asynchronous results that a newer request can supersede carry a generation number (`CombinedRequest`, the AUR backend) and are dropped when stale.
+Asynchronous results that a newer request can replace carry a generation number (`CombinedRequest`, the AUR backend). A result with an old generation number is dropped.
 
 ### Processes
 
@@ -124,7 +128,7 @@ Asynchronous results that a newer request can supersede carry a generation numbe
 
 ### pacman
 
-- No `-Sy` without `-u`. Use the `PartialUpgrade` planners to decide when an install must become `-Syu --needed`.
+- No `-Sy` without `-u`, because that leads to a partial upgrade, which Arch doesn't support. Use the `PartialUpgrade` planners to decide when an install must become `-Syu --needed`.
 - No `-Rdd` by default; it is only offered as a separately confirmed force removal.
 - Compare versions with `alpm_pkg_vercmp`, never as strings.
 - Don't delete `db.lck` yourself; the helper's `RemoveStaleLock` checks for a running pacman first.
@@ -135,7 +139,7 @@ AUR descriptions, PKGBUILDs, URLs and pacman output are untrusted.
 
 - Labels get `Qt::PlainText`; logs and PKGBUILDs go into plain-text views (`setPlainText()`, `gui/plain_text_log.h`).
 - Links only through `SafeLink` (`src/core/safe_link.h`), which accepts well-formed http/https URLs and HTML-escapes them.
-- With spdlog, pass dynamic text as an argument, never as the format string:
+- With spdlog, pass dynamic text as an argument, never as the format string. Braces in the text would otherwise be read as format fields:
 
   ```cpp
   spdlog::info("{}", someQString.toStdString());
@@ -149,7 +153,7 @@ A new button that installs, removes or updates packages must respect the launch 
 ActionGate::instance().guard(button, SystemChecks::Operation::Upgrade);
 ```
 
-`ActionGate` disables it, with the reason as tooltip, while a check blocks that operation.
+While a launch check blocks that operation, `ActionGate` disables the button and shows the reason as its tooltip.
 
 ## Before you open a pull request
 

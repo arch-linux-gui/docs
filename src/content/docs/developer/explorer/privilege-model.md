@@ -5,7 +5,11 @@ sidebar:
   order: 3
 ---
 
-Explorer runs as the user and never elevates a process itself: there is no `pkexec` and no `sudo` anywhere in the app. Everything that needs root is a method of `explorer-helper`, a small D-Bus service that runs as root, asks polkit before every method, and runs pacman with an argument list it builds itself.
+Explorer runs as the user. It never gives a process root rights itself: there is no `pkexec` and no `sudo` anywhere in the app. Everything that needs root is a method of `explorer-helper`.
+
+`explorer-helper` is a small D-Bus service that runs as root. D-Bus is the message system that Linux programs use to call each other's methods; the system bus is the shared D-Bus connection for system services. Before every method, the helper asks polkit, the system service that decides which user may perform which administrator action. The helper then runs pacman with an argument list that it builds itself.
+
+The diagram shows one call. "Targeted signals" are messages the helper sends to the calling app only:
 
 ```
 explorer (user)                         explorer-helper (root, D-Bus activated)
@@ -28,16 +32,16 @@ explorer (user)                         explorer-helper (root, D-Bus activated)
 | `gpg` key imports into the user's keyring | Copying built packages into a root-only staging directory |
 | `makepkg` | |
 
-`AurBuildJob` refuses to start when it runs as root, and the helper never runs git, gpg or makepkg.
+`AurBuildJob` refuses to start when it runs as root. The helper never runs git, gpg or makepkg. These programs run code and data from the internet, so they must never have root rights.
 
 ## The D-Bus service
 
 | | |
 |---|---|
-| Bus name, object path, interface | `org.arkalinuxgui.Explorer1`, `/org/arkalinuxgui/Explorer1`, `org.arkalinuxgui.Explorer1` |
+| Bus name (the service's address), object path, interface (the set of methods) | `org.arkalinuxgui.Explorer1`, `/org/arkalinuxgui/Explorer1`, `org.arkalinuxgui.Explorer1` |
 | Who may own the name | root only (`org.arkalinuxgui.Explorer1.conf`) |
 | Who may call it | anyone; every method asks polkit |
-| Started by | D-Bus activation through `explorer-helper.service` |
+| Started by | D-Bus activation through `explorer-helper.service`: D-Bus starts the helper when the first call arrives |
 | Lifetime | exits after 60 seconds without work |
 | Concurrency | one operation at a time; others get `Error.Busy` |
 
@@ -58,20 +62,24 @@ The interface is documented in `src/daemon/helper_service.h`; the names shared w
 | `RemoveStaleLock()` | manage-packages | removes `db.lck` if no pacman runs |
 | `InitializeKeyring()` | manage-packages | `pacman-key --init`, then `pacman-key --populate` |
 
-Signals: `OperationOutput(id, line)`, `OperationProgress(id, phase, percent, current, total, item)` and `OperationFinished(id, success, message)`. They are sent as **targeted** signals to the caller that started the operation, so other local users never see what is being installed. Only that caller may `Cancel` it.
+The helper sends three D-Bus signals: `OperationOutput(id, line)`, `OperationProgress(id, phase, percent, current, total, item)` and `OperationFinished(id, success, message)`. They are sent as **targeted** signals, only to the caller that started the operation. Other local users therefore never see what is being installed. Only that caller may `Cancel` the operation.
 
 ## polkit actions
 
-`assets/org.arkalinuxgui.explorer.policy` defines two actions:
+A polkit action is a named permission with a rule for who may use it. `assets/org.arkalinuxgui.explorer.policy` defines two actions:
 
 | Action | Default | Used for |
 |---|---|---|
 | `org.arkalinuxgui.explorer.manage-packages` | `auth_admin_keep` | installs, removals, upgrades, built packages, cancel, keyring setup, stale lock |
 | `org.arkalinuxgui.explorer.configure-repositories` | `auth_admin` | `SetRepositoryEnabled`: rare and system-wide, so the authorization is never remembered |
 
-With `auth_admin_keep`, an AUR install (repository dependencies, then each built package) normally asks for the password once.
+`auth_admin` means that the user must enter the administrator password. `auth_admin_keep` means the same, but polkit remembers the answer for a short time. With `auth_admin_keep`, an AUR install (repository dependencies, then each built package) normally asks for the password once.
 
-`PolkitAuthority` (`src/daemon/polkit_authority.h`) calls `CheckAuthorization` with the subject `("system-bus-name", {"name": <caller>})` and interaction allowed. The call is asynchronous with no timeout: the user can sit at the password dialog as long as they like while the helper keeps serving D-Bus.
+The password dialog itself comes from the desktop's polkit authentication agent, not from Explorer. It shows the action's message:
+
+![The polkit "Authentication Required" dialog over Explorer's Package Details window while gimp is being installed. It says "Authentication is required to install, remove, or update software" and has an empty password field.](../../../../assets/screenshots/explorer/explorer_auth_2.png)
+
+`PolkitAuthority` (`src/daemon/polkit_authority.h`) calls `CheckAuthorization` with the subject `("system-bus-name", {"name": <caller>})` and interaction allowed. "Interaction allowed" lets polkit show the password dialog. The call is asynchronous and has no timeout. The user can leave the password dialog open as long as they like, and the helper keeps answering other D-Bus calls meanwhile.
 
 ## How a call is handled
 
@@ -105,25 +113,31 @@ QString HelperService::Install(const QStringList& names, bool asDeps)
 }
 ```
 
-1. **Validate.** Package names must pass `PackageCommands::isValidPackageName()`: alphanumerics and `@ . _ + -`, not starting with `-` or `.`. Repository names must be on the allow-list (`multilib`, `chaotic-aur`, `alg-repo`, `alg-settings`).
+1. **Validate.** Package names must pass `PackageCommands::isValidPackageName()`: letters, digits and `@ . _ + -`, not starting with `-` or `.`. Repository names must be on the allow-list, the fixed list of accepted names (`multilib`, `chaotic-aur`, `alg-repo`, `alg-settings`).
 2. **Authorize** asynchronously (`authorizeThen`). A denial or a dismissed dialog replies `Error.NotAuthorized`.
 3. **Check busy again**: another operation may have started while the user typed the password.
 4. **Reply with the operation id** before any signal of the operation.
-5. **Run pacman** with an argv from `HelperCommands` (`src/daemon/helper_commands.h`, unit-tested). Targets always follow `--`. Nothing goes through a shell.
+5. **Run pacman** with an argv (argument list) from `HelperCommands` (`src/daemon/helper_commands.h`, unit-tested). Targets always follow `--`, so a name can never be read as an option. Nothing goes through a shell.
 
-pacman runs on a pseudo-terminal with `LC_ALL=C.UTF-8`, so it draws progress bars and writes output as it happens. `daemon/pacman_output` turns that stream into log lines without the bars, plus `OperationProgress` reports.
+pacman runs on a pseudo-terminal with `LC_ALL=C.UTF-8`. A pseudo-terminal is a fake terminal that a program can read from. pacman behaves as it does in a real terminal: it draws progress bars and writes output as it happens. `daemon/pacman_output` turns that stream into log lines without the bars, plus `OperationProgress` reports.
 
 ### Cancelling
 
-`Cancel` sends SIGINT, only to the helper's own pacman child: pacman then aborts cleanly, or refuses while it is committing. The systemd unit uses `KillMode=process`, so stopping the helper never kills a pacman in the middle of a transaction.
+`Cancel` sends SIGINT (the same signal as pressing Ctrl+C) to the helper's own pacman child, and to nothing else. pacman then stops cleanly, or refuses to stop while it is committing. The systemd unit uses `KillMode=process`, so stopping the helper never kills a pacman in the middle of a transaction.
 
 ### Installing built packages
 
-`InstallBuilt` takes open file descriptors (D-Bus type `ah`), not paths, so root never opens a path the user controls. `Staging` (`src/daemon/staging.h`) copies each file into a fresh `mkdtemp` directory under `/var/cache/explorer-helper` (mode 0700, owned by root, checked not to be a symlink), refuses files over 4 GiB, loads each with `alpm_pkg_load` to check the package name, and only then runs `pacman -U`. pacman applies `LocalFileSigLevel` itself.
+`InstallBuilt` takes open file descriptors (D-Bus type `ah`), not paths. A file descriptor is a handle to a file that a process has already opened. The user's app opens the files and passes the handles, so root never opens a path the user controls. `Staging` (`src/daemon/staging.h`) then:
+
+1. copies each file into a new `mkdtemp` directory under `/var/cache/explorer-helper` (mode 0700, owned by root, checked not to be a symlink);
+2. refuses files over 4 GiB;
+3. loads each file with `alpm_pkg_load` to check the package name.
+
+Only then does the helper run `pacman -U`. pacman applies `LocalFileSigLevel` itself.
 
 ## No partial upgrades
 
-Arch doesn't support partial upgrades, so the helper has no method that syncs the databases without upgrading:
+A partial upgrade updates some packages to newer versions while the rest of the system stays old. [Arch doesn't support partial upgrades](https://wiki.archlinux.org/title/System_maintenance#Partial_upgrades_are_unsupported). The helper therefore has no method that syncs the databases (downloads new package lists) without upgrading:
 
 - An install while updates are pending is one `-Syu --needed -- names` transaction (`UpgradeAndInstall`).
 - **Update** on one repository package runs `Upgrade()`, the whole system.
@@ -135,17 +149,28 @@ The decisions on the app side are pure functions in `PartialUpgrade` (`src/core/
 
 ### Conflicts
 
-`pacman --noconfirm` answers "A and B are in conflict. Remove B?" with no. To replace a package (for example switching NVIDIA driver generations), the app previews the install with conflict removals allowed, the user confirms the list, and `InstallRemovingConflicts` recomputes the same preview **as root** with `AlpmWrapper::previewInstallFor()` on the databases pacman is about to use. pacman runs only if `ConflictCheck::evaluate()` finds exactly the confirmed set. The client's list is never passed to pacman: it can only make the check fail, never add a removal. `--ask=4` (`ALPM_QUESTION_CONFLICT_PKG`) flips only that one answer from no to yes.
+Two packages conflict when they can't be installed at the same time. `pacman --noconfirm` answers "A and B are in conflict. Remove B?" with no. To replace a package (for example, to switch NVIDIA driver generations), Explorer works in four steps:
+
+1. The app previews the install with conflict removals allowed.
+2. The user confirms the list of packages to remove (see the conflict preview in [Architecture](/developer/explorer/architecture/#packagemanager-and-the-operation-flow)).
+3. `InstallRemovingConflicts` computes the same preview again **as root**, with `AlpmWrapper::previewInstallFor()`, on the databases pacman is about to use.
+4. pacman runs only if `ConflictCheck::evaluate()` finds exactly the confirmed set.
+
+The client's list is never passed to pacman. It can only make the check fail, never add a removal. `--ask=4` (`ALPM_QUESTION_CONFLICT_PKG`) changes only that one answer from no to yes.
 
 ## The database lock
 
-pacman refuses to run while `<DBPath>/db.lck` exists.
+pacman creates the lock file `<DBPath>/db.lck` while it changes the system, and refuses to run while that file exists. A lock left behind by a crashed pacman is called stale.
 
-- **At launch**, `SystemChecks` (`src/core/system_checks.h`) looks for the lock and uses `ProcScan` to tell a running pacman from a stale lock. While it's there, `ActionGate` disables Install, Remove and Update with the reason as tooltip.
-- **Remove Stale Lock** (in the launch strip and under Settings > Maintenance) calls `RemoveStaleLock()`. `StaleLock::removeIfStale()` unlinks the lock only if it is a regular file (`lstat`, links are not followed) and no process named `pacman` is running; the process check comes right before the unlink.
+Explorer shows its launch checks in a strip above the tabs:
+
+![Explorer's Updates tab during "Update System", with the polkit password dialog open. Above the tabs, the launch checks say that the signing keys are ready, no other package manager is running, the core and extra package lists have never been downloaded, and mirrors are enabled.](../../../../assets/screenshots/explorer/explorer_auth.png)
+
+- **At launch**, `SystemChecks` (`src/core/system_checks.h`) looks for the lock. It uses `ProcScan` to tell a running pacman from a stale lock. While the lock is there, `ActionGate` disables Install, Remove and Update, with the reason as tooltip.
+- **Remove Stale Lock** (in the launch strip and under Settings > Maintenance) calls `RemoveStaleLock()`. `StaleLock::removeIfStale()` deletes the lock only if it is a regular file (`lstat`, links are not followed) and no process named `pacman` is running. The process check comes right before the delete.
 - **During an operation**, a lock shows up as pacman's "unable to lock database", which the failure classifier reports as `DatabaseLocked`.
 
-`InitializeKeyring` is refused while `db.lck` exists or while `pacman-init.service` is starting or queued, since both write the same keyring.
+`InitializeKeyring` is refused while `db.lck` exists, or while `pacman-init.service` is starting or queued, because both write the same keyring. The keyring is the set of keys pacman uses to check package signatures.
 
 ## Errors in plain language
 
@@ -162,7 +187,7 @@ When an operation fails, `OperationFailures::classify()` (`src/core/operation_fa
 | `TargetNotFound` | "target not found" |
 | `NotEnoughDiskSpace` | "not enough free disk space" |
 
-When several match, the root cause wins: a lock over everything, a missing keyring over the signature errors it causes. `gui/failure_explanation` words the result above the log and offers a button where a fix is safe:
+When several kinds match, the root cause wins: a lock over everything, and a missing keyring over the signature errors it causes. `gui/failure_explanation` explains the result above the log. Where a fix is safe, it offers a button:
 
 - Signature problems: `PackageManager::refreshKeyring()` (the helper's `RefreshKeyring`), after the user confirms.
 - Missing keyring: `PackageManager::requestKeyringSetup()`, handled by the launch checks' keyring setup.
@@ -170,7 +195,10 @@ When several match, the root cause wins: a lock over everything, a missing keyri
 
 Files in the way are only listed: Explorer never runs `--overwrite`.
 
-To recognise a new failure, add its message to `operation_failure.cpp` with a test (recorded output goes in `tests/fixtures/pacman/fail-*.raw`), then its wording to `failure_explanation.cpp`.
+To recognise a new failure:
+
+1. Add its message to `operation_failure.cpp`, with a test. Recorded pacman output for the test goes in `tests/fixtures/pacman/fail-*.raw`.
+2. Add its wording to `failure_explanation.cpp`.
 
 Requests the helper refuses arrive in the app as `HelperClient::requestFailed` with a `RequestError` (`NotAuthorized`, `Busy`, `InvalidArgument`, `NotInstalled`, `Unavailable`, `Failed`) and a user-facing message.
 

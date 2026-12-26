@@ -6,11 +6,11 @@ sidebar:
   label: Overview
 ---
 
-This section documents the internals of ALG's own applications: Archer, the welcome app, and Explorer, the app store and pacman/AUR front end. It covers how each is built, how its code is organised and how to test changes.
+This section describes the inside of ALG's own applications. There are two: Archer, the welcome app, and Explorer, the app store. For each one it covers how to build it, how its code is organised and how to test a change.
 
 ## Archer
 
-[Archer](/developer/archer/) is the welcome app that opens on the live system and after installation. It is a Qt6 Widgets application in C++20 with a small privileged helper for the few actions that need root. Start with:
+[Archer](/developer/archer/) is the welcome app. It opens on the live system and after installation. It is a Qt6 Widgets application written in C++20. A few of its actions need root (administrator) rights, so it has a small separate program, the privileged helper, that runs only those actions. Start with:
 
 - [Building, running and testing](/developer/archer/building/)
 - [Architecture](/developer/archer/architecture/)
@@ -18,7 +18,7 @@ This section documents the internals of ALG's own applications: Archer, the welc
 
 ## Explorer
 
-[Explorer](/developer/explorer/) is the app store: it searches, installs, removes and updates packages from the Arch repositories and the AUR. The interface runs as your user; a root helper reached over D-Bus and authorised by polkit performs pacman transactions. Start with:
+[Explorer](/developer/explorer/) is the app store. It searches, installs, removes and updates packages from the Arch repositories and the AUR (Arch User Repository, a collection of build scripts that users share). The window runs as your user. A root helper performs the pacman transactions. The app talks to the helper over D-Bus, the message system that Linux programs use to call each other. Before the helper acts, it asks polkit, the system service that decides which user may perform which administrator action. Start with:
 
 - [Building and testing](/developer/explorer/building-and-testing/)
 - [Architecture](/developer/explorer/architecture/)
@@ -27,5 +27,4 @@ This section documents the internals of ALG's own applications: Archer, the welc
 
 ## Before you change code
 
-Read [Code style and pull requests](/contributing/code-style/) for the conventions both apps share, and [How a change reaches the ISO](/contributing/release-flow/) for how a merged change gets to users.
-
+Read [Code style and pull requests](/contributing/code-style/) for the conventions both apps share. Read [How a change reaches the ISO](/contributing/release-flow/) to learn how a merged change gets to users.

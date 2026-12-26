@@ -13,9 +13,9 @@ Explorer builds on an Arch host (or ALG). Nothing in the build or the test suite
 sudo pacman -S --needed base-devel cmake qt6-base qt6-svg pacman pkgconf spdlog catch2 git clang
 ```
 
-- `pacman` provides libalpm (found through `pkg-config libalpm`) and makepkg.
+- `pacman` provides libalpm, the C library inside pacman that reads and changes the package databases (CMake finds it through `pkg-config libalpm`). It also provides makepkg, the tool that builds packages.
 - `catch2` is only for the tests. Configure with `-DBUILD_TESTING=OFF` to build without it.
-- `dbus-run-session` (from `dbus`) is needed for the `helper_integration` test. Without it, CMake skips that test and says so.
+- `dbus-run-session` (from `dbus`) is needed for the `helper_integration` test. It starts a private D-Bus session bus for one command. Without it, CMake skips that test and says so.
 - `clang` provides `clang-format` for the formatting check.
 
 ## Build
@@ -28,7 +28,7 @@ cmake --build build -j"$(nproc)"
 ctest --test-dir build --output-on-failure
 ```
 
-`./build.sh` deletes `build/` and makes a clean Release build. Builds are warning-free under `-Wall -Wextra -Wpedantic`; keep them that way.
+`./build.sh` deletes `build/` and makes a clean Release build. Builds have no warnings under `-Wall -Wextra -Wpedantic`. Keep it that way.
 
 The outputs:
 
@@ -49,17 +49,17 @@ The outputs:
 
 The log goes to standard output. Without flags, a Debug build logs at `debug` and a Release build at `info`.
 
-The app reads the system's real pacman state as your user: `/etc/pacman.conf`, the local database and the sync databases under `DBPath`. Browsing, search and update checks are read-only, so running a development build against your system is safe.
+The app reads the system's real pacman state as your user: `/etc/pacman.conf`, the local database (the record of installed packages) and the sync databases (the downloaded package lists of the repositories) under `DBPath`. Browsing, search and update checks only read, so running a development build on your system is safe.
 
-Explorer is single-instance per user. If an installed Explorer is already running, `./build/explorer` hands its request to that one and exits. Close the running Explorer first.
+Explorer runs only once per user. If an installed Explorer is already running, `./build/explorer` hands its request to that one and exits. Close the running Explorer first.
 
 ### Which helper the app uses
 
-Installs, removals, upgrades and repository changes go to `explorer-helper` over the system bus. D-Bus activates the **installed** helper, `/usr/lib/explorer/explorer-helper`, not the one in your build directory. Without an installed helper, browsing works, and anything that needs root fails with "explorer-helper is not installed".
+Installs, removals, upgrades and repository changes go to `explorer-helper` over the D-Bus system bus. D-Bus is the message system that Linux programs use to call each other; the system bus is its shared connection for system services. D-Bus starts (activates) the **installed** helper, `/usr/lib/explorer/explorer-helper`, not the one in your build directory. Without an installed helper, browsing works, and anything that needs root fails with "explorer-helper is not installed".
 
 ## Run the helper without installing it
 
-To try helper changes, run the freshly built helper on your **session** bus with stand-ins for pacman, and point the app at it:
+To try helper changes, run the newly built helper on your **session** bus (the D-Bus connection of your own login session), with stand-ins for pacman. Then point the app at it:
 
 ```sh
 EXPLORER_HELPER_PACMAN=/path/to/fake-pacman \
@@ -70,7 +70,7 @@ EXPLORER_HELPER_BUS=session ./build/explorer
 ```
 
 - `--session-bus` is a test mode. The helper refuses it when run as root, and the `EXPLORER_HELPER_*` variables are ignored without it.
-- The helper asks polkit on the bus it runs on. A session bus normally has no polkit authority, so every request is refused unless you provide a stub, as the integration test does.
+- The helper asks polkit on the bus it runs on. polkit is the system service that decides who may run administrator actions. A session bus normally has no polkit authority, so every request is refused unless you provide a stub (a small stand-in), as the integration test does.
 - `EXPLORER_HELPER_BUS=session` only changes which bus the unprivileged app connects to.
 
 The variables the helper honours in test mode (`src/daemon/helper_config.cpp`):
@@ -87,7 +87,7 @@ The variables the helper honours in test mode (`src/daemon/helper_config.cpp`):
 
 `tests/test_helper_integration.cpp` writes fake `pacman` and `pacman-key` scripts that log their argv. Copy those if you need stand-ins.
 
-The installed helper logs to the journal, including per-operation timings:
+The installed helper logs to the systemd journal, including how long each operation took. This command shows the log:
 
 ```sh
 journalctl -u explorer-helper -o short-precise
@@ -97,7 +97,7 @@ journalctl -u explorer-helper -o short-precise
 
 ```sh
 ctest --test-dir build --output-on-failure
-ctest --test-dir build -R helper_integration --output-on-failure   # just one test
+ctest --test-dir build -R helper_integration --output-on-failure   # one test only
 ```
 
 | Executable | Covers |
@@ -109,15 +109,21 @@ ctest --test-dir build -R helper_integration --output-on-failure   # just one te
 
 ### The integration test
 
-CTest runs `helper_integration` under `dbus-run-session`, with a 180-second timeout. The test process plays a stub polkit authority (allow, deny or hold, checking the exact `CheckAuthorization` signature), the client that calls the helper, and a second client that must not see the first one's signals. The helper runs with `--session-bus` and fake `pacman` and `pacman-key` scripts, so nothing touches the host's pacman, keyring, `/etc` or system bus. The AUR part uses a fake git and the real makepkg, if installed.
+CTest runs `helper_integration` under `dbus-run-session`, with a 180-second timeout. The test process plays three roles:
+
+- a stub polkit authority that allows, denies or holds requests, and checks the exact `CheckAuthorization` signature;
+- the client that calls the helper;
+- a second client that must not see the first one's signals.
+
+The helper runs with `--session-bus` and fake `pacman` and `pacman-key` scripts. Nothing touches the host's pacman, keyring, `/etc` or system bus. The AUR part uses a fake git and the real makepkg, if it is installed.
 
 The test exits with code 77 (reported as skipped) when run as root, because the helper refuses `--session-bus` as root. The PKGBUILD's `check()` excludes it with `-E helper_integration`.
 
-`AlpmWrapper` has unit tests against a fake libalpm root (`tests/fake_alpm_root.h`); there is no libalpm mock.
+`AlpmWrapper` has unit tests against a fake libalpm root (`tests/fake_alpm_root.h`): a temporary folder laid out like a real pacman database. There is no libalpm mock.
 
 ## Formatting
 
-CI fails on any formatting difference. Check before you commit:
+CI (continuous integration, the automatic build and test on GitHub) fails on any formatting difference. This command checks every source file without changing it:
 
 ```sh
 find src tests \( -name '*.cpp' -o -name '*.h' \) | xargs clang-format --dry-run --Werror
@@ -136,9 +142,9 @@ Run `clang-format -i` on the files you changed to fix them. The style is in `.cl
 
 ## Versions and releases
 
-`VERSION` is the only place the version lives. CMake reads it into `PROJECT_VERSION`, and `src/utils/version.h.in` turns that into `APP_VERSION` (`explorer --version`).
+The version number is kept only in the file `VERSION`. CMake reads it into `PROJECT_VERSION`, and `src/utils/version.h.in` turns that into `APP_VERSION` (`explorer --version`).
 
-A pre-commit hook bumps the patch number on every commit:
+A pre-commit hook is a script that git runs before each commit. Explorer's hook raises the patch number by one on every commit. Hooks aren't copied by `git clone`, so install it once in each clone and check that it is there:
 
 ```sh
 bash scripts/install-hooks.sh      # links .git/hooks/pre-commit -> ../../scripts/bump-version.sh
@@ -152,4 +158,4 @@ To ship a version in ALG:
 
 1. Merge to `main`. CI tags `v<VERSION>` and publishes the release.
 2. In `alg-pkgbuild` (branch `dev`), set `pkgver` in `apps/explorer/PKGBUILD` to that version. The PKGBUILD builds from the tag, so the tag must exist.
-3. Build the package in a clean chroot with alg-pkgbuild's `build-packages.sh`. `./build-packages.sh --dry-run explorer` builds without touching the binary repository; publishing to `[alg-repo]` is a separate, deliberate step (see the alg-pkgbuild README).
+3. Build the package in a clean chroot (a separate, minimal Arch system in a folder, so nothing from your own system leaks into the package) with alg-pkgbuild's `build-packages.sh`. `./build-packages.sh --dry-run explorer` builds without touching the binary repository; publishing to `[alg-repo]` is a separate, deliberate step (see the alg-pkgbuild README).

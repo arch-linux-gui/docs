@@ -21,7 +21,7 @@ Install them with:
 sudo pacman -S --needed base-devel cmake qt6-base spdlog fmt catch2 polkit xdg-utils reflector
 ```
 
-The desktop tools Archer drives (for example `plasma-apply-colorscheme`, `gsettings` or `xfconf-query`) are optional dependencies of the package. Each ALG edition already ships its own desktop's tools. The PKGBUILD's `optdepends` lists them all; see [Theme selector](/developer/archer/themes/) for what each one is used for.
+The desktop tools that Archer runs (for example `plasma-apply-colorscheme`, `gsettings` or `xfconf-query`) are optional dependencies of the package. Each ALG edition already ships the tools of its own desktop. The PKGBUILD (the build script for the Arch package) lists them all in `optdepends`; see [Theme selector](/developer/archer/themes/) for what each one is used for.
 
 ## Build
 
@@ -43,7 +43,7 @@ The desktop tools Archer drives (for example `plasma-apply-colorscheme`, `gsetti
    ctest --test-dir build --output-on-failure
    ```
 
-The build uses `-Wall -Wextra -Wpedantic` and is warning-free; keep it that way. Release builds enable link-time optimization when the compiler supports it.
+The build uses `-Wall -Wextra -Wpedantic` and has no warnings. Keep it that way. Release builds enable link-time optimization when the compiler supports it.
 
 | CMake option | Default | Effect |
 | --- | --- | --- |
@@ -72,10 +72,10 @@ The stylesheet, icons and theme previews are compiled into the binary, so Archer
 Logs go to stderr and to `/var/log/archer/archer.log` if that is writable, otherwise to `~/.local/state/archer/archer.log`.
 
 :::note
-The **Update System** and **Update Mirrorlist** buttons run `pkexec <libexecdir>/archer-helper`, using the path fixed at configure time. From a build tree that path (by default `/usr/local/libexec/archer-helper`) usually doesn't exist, and no polkit action is installed for it. To try those buttons, install the build (`sudo cmake --install build`) or test on a system with the `archer` package.
+The **Update System** and **Update Mirrorlist** buttons run `pkexec <libexecdir>/archer-helper`. The path is fixed when CMake configures the build. From a build tree, that path (by default `/usr/local/libexec/archer-helper`) usually doesn't exist, and no polkit action is installed for it. polkit is the system service that decides who may run administrator actions. To try those buttons, install the build (`sudo cmake --install build`), or test on a system with the `archer` package.
 :::
 
-To test the live-ISO behavior (the **Install ALG** button), Archer checks for `/run/archiso`, which exists only on the live system. Test it in a VM booted from an ALG ISO.
+The **Install ALG** button appears only on the live ISO. Archer checks for `/run/archiso`, which exists only on the live system. To test this behavior, use a virtual machine (VM) booted from an ALG ISO.
 
 ## Tests
 
@@ -87,7 +87,7 @@ To test the live-ISO behavior (the **Install ALG** button), Archer checks for `/
 | `archer_runner_tests` | Qt Test | `ProcessRunner` and `Updates::Runner`, with a fake `pkexec` script written to a temporary directory |
 | `archer_page_tests` | Qt Test | `HardwarePage` with hand-built scans, run with `QT_QPA_PLATFORM=offscreen` |
 
-Tests never touch the live desktop: theme managers take a fake program or fixture config directory, and hardware detection reads fixture trees. Run one group of Catch2 tests by tag, for example:
+Tests never touch the running desktop. Theme managers take a fake program or a fixture config directory. A fixture is a prepared test file or folder that stands in for the real one. Hardware detection reads fixture trees. To run one group of Catch2 tests, give its tag, for example:
 
 ```sh
 ./build/tests/archer_tests "[themes]"
@@ -95,7 +95,7 @@ Tests never touch the live desktop: theme managers take a fake program or fixtur
 
 ## Formatting
 
-CI rejects code that doesn't match `.clang-format` (WebKit base, Allman braces, 120 columns, spaces inside parentheses, brackets and angle brackets). Check before you commit:
+CI (continuous integration, the automatic build and test on GitHub) rejects code that doesn't match `.clang-format`. The style is WebKit-based, with Allman braces, 120 columns, and spaces inside parentheses, brackets and angle brackets. This command checks every source file without changing it:
 
 ```sh
 find src tests -regex '.*\.\(cpp\|h\)$' -print0 | xargs -0 clang-format --dry-run --Werror
@@ -107,23 +107,23 @@ Drop `--dry-run --Werror` and add `-i` to fix the files in place.
 
 Two GitHub Actions workflows run in an `archlinux:latest` container:
 
-- **`build.yml`**, on pull requests to `main`: a formatting check, a Release build with tests, and a Debug build with AddressSanitizer and UndefinedBehaviorSanitizer that also runs the tests.
+- **`build.yml`**, on pull requests to `main`: a formatting check, a Release build with tests, and a Debug build with AddressSanitizer and UndefinedBehaviorSanitizer that also runs the tests. The sanitizers are compiler options that stop the program when it uses memory wrongly or does something the C++ standard leaves undefined.
 - **`release.yml`**, on pushes to `main` that touch C++ sources, `CMakeLists.txt`, `VERSION` or the workflows: builds, tests and uploads a binary tarball. If the push changed `VERSION`, it also creates the GitHub release and the tag `v<VERSION>`.
 
 ## Versions and releases
 
-`VERSION` is the single source of truth. CMake reads it into `ARCHER_VERSION`, and the About page and `--version` show it.
+The version number is kept only in the file `VERSION`. CMake reads it into `ARCHER_VERSION`, and the About page and `--version` show it.
 
-A pre-commit hook bumps the patch number in `VERSION` on every commit. Hooks aren't cloned, so install it once per clone:
+A pre-commit hook is a script that git runs before each commit. Archer's hook raises the patch number in `VERSION` by one on every commit. Hooks aren't copied by `git clone`, so install the hook once in each clone:
 
 ```sh
 bash scripts/install-hooks.sh
 ```
 
-This links `.git/hooks/pre-commit` to `scripts/bump-version.sh`. For a minor or major bump, edit `VERSION` yourself and stage it; the hook leaves a staged `VERSION` alone.
+This links `.git/hooks/pre-commit` to `scripts/bump-version.sh`. For a minor or major version change, edit `VERSION` yourself and stage it. The hook leaves a staged `VERSION` alone.
 
 To ship a new version:
 
 1. Merge the change into `main`. Because `VERSION` changed, CI creates the tag `v<VERSION>`.
 2. In `alg-pkgbuild` (branch `dev`), set `pkgver` in `apps/archer/PKGBUILD` to that version. The PKGBUILD builds from the tag, so `pkgver` must name a version that has been released.
-3. Build the package with `alg-pkgbuild`'s `build-packages.sh archer`. It builds in a clean chroot, runs the tests (the PKGBUILD's `check()` runs `ctest`) and adds the package to the local `alg-repo` clone. `--dry-run` builds without touching the repository. Publishing is a separate, manual push of `alg-repo`.
+3. Build the package with `alg-pkgbuild`'s `build-packages.sh archer`. It builds in a clean chroot: a separate, minimal Arch system in a folder, so that nothing from your own system leaks into the package. It runs the tests (the PKGBUILD's `check()` runs `ctest`) and adds the package to the local `alg-repo` clone. `--dry-run` builds without touching the repository. Publishing is a separate, manual push of `alg-repo`.
