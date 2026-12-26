@@ -7,8 +7,11 @@ sidebar:
 
 import { Steps } from '@astrojs/starlight/components';
 
-Each ALG edition is an [archiso](https://wiki.archlinux.org/title/Archiso)
-profile: [alg-plasma](https://github.com/arch-linux-gui/alg-plasma),
+An ISO is a disk image: one file that holds the exact contents of the live
+USB. ALG builds its ISOs with [archiso](https://wiki.archlinux.org/title/Archiso),
+Arch Linux's tool for this. archiso reads a profile, a folder of configuration
+that describes one ISO. Each ALG edition is one archiso profile:
+[alg-plasma](https://github.com/arch-linux-gui/alg-plasma),
 [alg-gnome](https://github.com/arch-linux-gui/alg-gnome) and
 [alg-xfce](https://github.com/arch-linux-gui/alg-xfce). You can build any of
 them on an Arch-based system.
@@ -23,25 +26,28 @@ them on an Arch-based system.
 | `airootfs/` | Files copied into the live system, such as `/etc/skel` and the scripts the installer runs |
 | `grub/`, `syslinux/`, `efiboot/` | Boot menus for UEFI and BIOS |
 
-Packages built by ALG come from `[alg-repo]` and `[alg-settings]`, so an ISO
-always contains the newest published version of each. To get a change into the
-ISO, it first has to be packaged and published; see
+Packages built by ALG come from its binary repositories `[alg-repo]` and
+`[alg-settings]`: collections of built packages that pacman downloads from. An
+ISO therefore always contains the newest published version of each package. To
+get a change into the ISO, it first has to be packaged and published; see
 [How a change reaches the ISO](/contributing/release-flow/).
 
 ## Before you start
 
-- Building needs root (`sudo`), because `mkarchiso` creates a chroot and
-  mounts file systems.
-- It needs plenty of free disk space: for one edition, the `work/` folder
-  grows to about 9 to 11 GB and the ISO itself is about 2.5 to 3 GB.
-- It downloads every package on the ISO, so the first build takes a while and
-  depends on your connection and mirrors.
+- Building needs root (`sudo`). `mkarchiso` creates a chroot, a separate
+  minimal system inside a folder, and mounts file systems, which only root may
+  do.
+- It needs plenty of free disk space. For one edition, the `work/` folder
+  grows to about 9 to 11 GB, and the ISO itself is about 2.5 to 3 GB.
+- It downloads every package on the ISO. The first build therefore takes a
+  while, depending on your connection and mirrors.
 
 ## Build
 
 <Steps>
 
-1. Install archiso, and QEMU and UEFI firmware for testing:
+1. Install archiso. Also install QEMU, a virtual machine program, and UEFI
+   firmware for it, to test the ISO:
 
    ```sh
    sudo pacman -S --needed archiso qemu-desktop edk2-ovmf
@@ -63,13 +69,14 @@ ISO, it first has to be packaged and published; see
    `-w` is the working folder, `-o` the output folder. Add `-r` to delete
    `work/` when the build finishes.
 
-4. The ISO is in `out/`, named `<profile>-<YYYY.MM>-x86_64.iso`, for example
-   `out/alg-gnome-2026.12-x86_64.iso`.
+4. Find the ISO in `out/`. It is named `<profile>-<YYYY.MM>-x86_64.iso`, for
+   example `out/alg-gnome-2026.12-x86_64.iso`.
 
 </Steps>
 
 `mkarchiso` reuses an existing `work/` folder and skips steps it has already
-done, so remove it before building again after you change the profile:
+done. After you change the profile, remove `work/` and `out/` before you build
+again:
 
 ```sh
 sudo rm -rf work out
@@ -85,28 +92,31 @@ the profiles are left over from an older build setup; don't run them.
 
 ## Test in a virtual machine
 
-archiso includes `run_archiso`, which boots an ISO in QEMU:
+archiso includes `run_archiso`, which boots an ISO in QEMU. Run it without
+`sudo`:
 
 ```sh
 run_archiso -i out/alg-gnome-2026.12-x86_64.iso        # UEFI (the default)
 run_archiso -b -i out/alg-gnome-2026.12-x86_64.iso     # BIOS
 ```
 
-Run it without `sudo`. `run_archiso -h` lists its other options. It's good for
-checking the boot menus (both entries: open source graphics drivers and NVIDIA
-drivers) and the live session, in both boot modes.
+`run_archiso -h` lists its other options. Use it to check, in both boot modes:
 
-`run_archiso` doesn't attach a hard disk, so to test a full installation use a
-virtual machine manager such as virt-manager or VirtualBox and give the machine
-an empty virtual disk.
+- the boot menus, with both entries (open source graphics drivers and NVIDIA
+  drivers);
+- the live session.
+
+`run_archiso` doesn't attach a hard disk. To test a full installation, use a
+virtual machine manager such as virt-manager or VirtualBox, and give the
+machine an empty virtual disk.
 
 ## Keep the three profiles in step
 
 The three profiles share most of their files. A change to `packages.x86_64`,
 `profiledef.sh`, `pacman.conf`, the boot menus or `airootfs/` in one edition
 almost always belongs in the other two as well. Make the same change in all
-three repositories and say so in your pull requests. If a change is meant for
+three repositories, and say so in your pull requests. If a change is meant for
 one edition only, explain why.
 
-Also keep in mind that most `airootfs/` scripts affect both the live session
-and the installed system: test both.
+Most `airootfs/` scripts affect both the live session and the installed
+system. Test both.

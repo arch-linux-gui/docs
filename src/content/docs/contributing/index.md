@@ -6,15 +6,19 @@ sidebar:
   label: Overview
 ---
 
-ALG is a small, volunteer-run project, and every kind of help counts: trying a
+ALG is a small project run by volunteers. Every kind of help counts: trying a
 new ISO and reporting what breaks, fixing a typo in these docs, or sending a
-patch to the welcome app. The project aims to release new ISOs every month, so
-changes that make releasing easier are especially welcome.
+patch to the welcome app. The project aims to release new ISOs every month.
+Changes that make releasing easier are therefore especially welcome.
 
 All of ALG's source code is on GitHub, in the
 [arch-linux-gui](https://github.com/arch-linux-gui) organization. You don't need
-anyone's permission to start: fork a repository, make your change and open a
-pull request.
+anyone's permission to start. The usual way to send a change is:
+
+1. Fork the repository: make your own copy of it on GitHub.
+2. Make your change in your copy.
+3. Open a pull request: a request that asks the project to take your change
+   into its repository. Maintainers review it there.
 
 ## In this section
 
@@ -34,7 +38,7 @@ pull request.
 - [Editing these docs](/contributing/docs/): fix a page or add a new one.
 
 If you want to work on Archer or Explorer, also read the
-[Developer Docs](/developer/), which describe how the apps work inside.
+[Developer Docs](/developer/). They describe how the apps work inside.
 
 ## Getting in touch
 

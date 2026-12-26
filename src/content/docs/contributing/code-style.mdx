@@ -16,7 +16,8 @@ applies to every ALG repository.
 ## Build and test
 
 Both apps use C++20, Qt6 Widgets (no QML), CMake, spdlog for logging and
-Catch2 v3 with CTest for tests.
+Catch2 v3 with CTest for tests. Install the dependencies, clone the repository
+and install its git hook:
 
 <Tabs>
 <TabItem label="Archer">
@@ -43,9 +44,11 @@ Explorer links against libalpm, which comes with `pacman`.
 </TabItem>
 </Tabs>
 
-`scripts/install-hooks.sh` installs the pre-commit hook that bumps `VERSION`
-(see [Versions](/contributing/release-flow/#versions)). Then build and run the
-tests:
+`scripts/install-hooks.sh` installs a pre-commit hook, a script that git runs
+before each commit. This one raises the patch number in `VERSION` (see
+[Versions](/contributing/release-flow/#versions)).
+
+Then configure, build and run the tests:
 
 ```sh
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
@@ -60,8 +63,11 @@ Builds must stay free of warnings under `-Wall -Wextra -Wpedantic`.
 
 ## Formatting
 
-Each repository has its own `.clang-format`, and CI rejects pull requests that
-don't follow it. Check before you push:
+clang-format is a tool that formats C++ code according to rules in a
+`.clang-format` file. Each repository has its own `.clang-format`. CI
+(continuous integration, the checks GitHub runs automatically on each pull
+request) rejects pull requests that don't follow it. Check before you push.
+This command lists every formatting difference and fails if there is one:
 
 ```sh
 find src tests \( -name '*.cpp' -o -name '*.h' \) -print0 | xargs -0 clang-format --dry-run --Werror
@@ -85,17 +91,17 @@ initializer lists and `Type* name` pointer alignment.
 
 ## Rules for new code
 
-Both apps follow the same rules. Reviewers will ask for changes that break
-them.
+Both apps follow the same rules. Reviewers will ask you to change code that
+breaks them.
 
 **Running programs**
 - Start processes with `QProcess::start(program, arguments)`. Never build a
   `sh -c` or `bash -c` command line from strings, especially strings that come
   from the AUR, search results or configuration files. Put `--` before package
   names.
-- Check that the process started, that it exited normally and its exit code.
-  An exit code of 0 alone doesn't mean success: it is also 0 when the process
-  crashed or could not start.
+- Check three things: that the process started, that it exited normally, and
+  its exit code. An exit code of 0 alone doesn't mean success: it is also 0
+  when the process crashed or could not start.
 
 **Privileges**
 - Run only the smallest possible command as root. Never run `yay`, `paru` or
@@ -104,7 +110,8 @@ them.
   `QTemporaryFile` or pass data on standard input.
 
 **pacman**
-- No partial upgrades: never `pacman -Sy` without `-u`.
+- No partial upgrades (refreshing the package lists without updating the
+  system): never `pacman -Sy` without `-u`.
 - Don't remove packages with `-Rdd` by default.
 - Compare package versions with `alpm_pkg_vercmp`, never as strings.
 - If the database is locked, tell the user another package manager is running.
@@ -114,8 +121,8 @@ them.
 - Never block the GUI thread: no `QProcess::execute`, `waitForFinished`,
   nested event loops or `processEvents()` in UI code. Use QProcess's signals,
   or `QtConcurrent::run` with a `QFutureWatcher`.
-- Touch widgets only from the GUI thread. libalpm is not thread-safe: give it
-  one owner thread or one lock.
+- Touch widgets only from the GUI thread. libalpm, the library pacman is
+  built on, is not thread-safe: give it one owner thread or one lock.
 
 **Qt and C++**
 - Give every QObject a parent and hold it with a plain pointer; don't also wrap
@@ -138,17 +145,18 @@ live ISO and on an installed system. Say in your pull request where you tested.
 
 ## Commits
 
-- One logical change per commit, with a short subject line in the imperative
-  ("Add ...", "Fix ..."). The apps often start it with the area changed, for
-  example `search: hide AUR results that an enabled repository ships prebuilt`.
+- Make one logical change per commit, with a short subject line in the
+  imperative ("Add ...", "Fix ..."). The apps often start it with the area
+  changed, for example `search: hide AUR results that an enabled repository ships prebuilt`.
 - Use the body to explain why, when the subject doesn't make it obvious.
 - In Archer and Explorer, let the pre-commit hook bump `VERSION`. Don't edit
   it by hand for a patch bump.
 
 ## Pull requests
 
-1. Fork the repository and create a branch from the branch where current work
-   happens (see the [repository map](/contributing/repositories/)).
+1. Fork the repository (make your own copy of it on GitHub). Create a branch
+   from the branch where current work happens (see the
+   [repository map](/contributing/repositories/)).
 2. Keep each pull request to one repository and one topic. If a change needs
    matching changes elsewhere, such as all three ISO profiles or a PKGBUILD,
    open one pull request per repository and link them to each other.
@@ -162,7 +170,7 @@ live ISO and on an installed system. Say in your pull request where you tested.
    Fix anything it reports, then wait for a maintainer's review.
 
 Pull requests to the installer fork (`calamares`) should contain only
-ALG-specific changes. It follows upstream Calamares closely, and reformatting
-or refactoring makes merging upstream releases harder; send general
-improvements to [upstream Calamares](https://codeberg.org/Calamares/calamares)
-instead.
+ALG-specific changes. The fork follows upstream Calamares, the original
+project, closely. Reformatting or refactoring makes merging upstream releases
+harder. Send general improvements to
+[upstream Calamares](https://codeberg.org/Calamares/calamares) instead.
