@@ -44,17 +44,7 @@ ALG does not support Secure Boot: neither the live USB nor the GRUB boot loader 
 
 ## Write the ISO to a USB stick
 
-Download the ISO for your edition (`alg-plasma-…`, `alg-gnome-…` or `alg-xfce-…`) and check it as described in [Getting Started](/getting-started/). Then write it to a USB stick of at least the ISO's size. **Everything on the stick is erased.**
-
-On Linux, find the stick's device name with `lsblk`, then write the ISO to the whole device (for example `/dev/sdb`, not a partition such as `/dev/sdb1`):
-
-```sh
-sudo dd bs=4M if=alg-plasma-2026.12-x86_64.iso of=/dev/sdX conv=fsync oflag=direct status=progress
-```
-
-Replace the ISO name with the one you downloaded and `/dev/sdX` with your stick. Choosing the wrong device overwrites that disk.
-
-On Windows or macOS, use a tool that writes the image as-is; the Arch Wiki's [USB flash installation medium](https://wiki.archlinux.org/title/USB_flash_installation_medium) page lists tools and the settings they need (for example, Rufus in DD image mode).
+Download the ISO for your edition and check it, then write it to a USB stick. **Everything on the stick is erased.** [Download and verify the ISO](/getting-started/download/) and [Make a bootable USB](/getting-started/bootable-usb/) explain both steps for Linux, Windows and macOS.
 
 ## Start the live system
 

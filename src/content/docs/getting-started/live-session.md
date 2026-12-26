@@ -63,6 +63,6 @@ Use the live session to check that your hardware works: graphics, Wi-Fi, sound, 
 
 ### Starting the installer
 
-Archer, ALG's welcome app, opens automatically. Select **Install ALG** in Archer to start Calamares, the installer. You can also start it from the **Install ALG** icon on the desktop (KDE Plasma and XFCE) or from the dash (GNOME), or by searching for "Install ALG" in the application menu.
+Archer, ALG's welcome app, opens automatically. Select **Install ALG** in Archer to start Calamares, the installer. You can also start it by searching for "Install ALG" in the application menu.
 
 The [installation guide](/installation/) walks you through each step of the installer.
