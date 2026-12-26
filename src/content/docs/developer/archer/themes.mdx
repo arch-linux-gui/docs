@@ -1,0 +1,146 @@
+---
+title: Theme selector
+description: How Archer's Set System Theme page detects and applies the four presets on KDE Plasma, GNOME and Xfce, and how to change or add one.
+sidebar:
+  order: 3
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+The **Set System Theme** page (`src/dialogs/ThemePage.{h,cpp}`) offers four presets on every supported desktop: the desktop's own look and the ALG look, each in light and dark. Picking a card shows a confirmation bar; **Apply** then changes the desktop's own settings, the same ones its settings app would change.
+
+## Structure
+
+| Piece | File | Role |
+| --- | --- | --- |
+| `Themes::ThemeManager` | `src/utils/Themes.h` | Interface: `availablePresets()`, `algThemeNote()`, `currentTheme()`, `applyPreset(id)` |
+| `Themes::getThemeManager()` | `src/utils/Themes.cpp` | Factory: returns `KDETheme`, `GNOMETheme` or `XFCETheme` for `kde`, `gnome` or `xfce`, otherwise `nullptr` |
+| `KDETheme`, `GNOMETheme`, `XFCETheme` | `src/utils/themes/{kde,gnome,xfce}.{h,cpp}` | The per-desktop presets, detection and apply steps |
+| `ThemePage` | `src/dialogs/ThemePage.{h,cpp}` | The cards and confirmation bar. Knows nothing about any one desktop |
+
+The preset ids are the same everywhere: `default-light`, `default-dark`, `alg-light` and `alg-dark`. Each `ThemePreset` also carries a display name, a family ("KDE Defaults", "GNOME Defaults" or "Xfce Defaults", and "ALG Themes") used to group the cards, whether it is dark, and a preview image path.
+
+Theme managers hold no mutable state, so their `const` members can run on a worker thread. `ThemePage` calls `currentTheme()` and `applyPreset()` through `QtConcurrent::run` and gets the result back through a `QFutureWatcher`; the cards and buttons are disabled while an apply runs. The manager is held in a `std::shared_ptr` that each worker copies, so closing the page mid-apply can't free it under the worker.
+
+## Applying a preset
+
+Every step runs a desktop tool through `Themes::runCommand()`, which starts the program with an argument list (no shell), waits up to 30 seconds by default, and reports failure if the program can't start, times out, crashes or exits non-zero. Steps are collected in an `ApplyResult`:
+
+- every step runs even after one fails, so one broken tool doesn't leave the look half-switched;
+- the first failing step's name is kept and shown in the toast ("only partly applied: setting the icons failed");
+- steps marked optional are logged but don't count as failures.
+
+After applying, the worker reads the current theme again, so the checked card and Archer's own light or dark look follow what the desktop really uses.
+
+<Tabs>
+<TabItem label="KDE Plasma">
+
+| | Breeze Light | Breeze Dark | Qogir Light | Qogir Dark |
+| --- | --- | --- | --- | --- |
+| Global theme | `org.kde.breeze.desktop` | `org.kde.breezedark.desktop` | none | none |
+| Color scheme | `BreezeLight` | `BreezeDark` | `Qogirlight` | `Qogirdark` |
+| Application style | `Breeze` | `Breeze` | `Breeze` | `Breeze` |
+| Plasma style | `default` | `default` | `Qogir-dark` | `Qogir-dark` |
+| Window decorations | `org.kde.breeze`, `Breeze` | `org.kde.breeze`, `Breeze` | Aurorae, `__aurorae__svg__Qogir-light-circle` | Aurorae, `__aurorae__svg__Qogir-dark-circle` |
+| Icons | `breeze` | `breeze-dark` | `Tela-circle` | `Tela-circle-dark` |
+| Cursors | `breeze_cursors` | `breeze_cursors` | `mcmojave-cursors` | `mcmojave-cursors` |
+
+There is no light Qogir Plasma style, so both Qogir presets use `Qogir-dark` (a dark panel on the light look).
+
+The steps, in order (`KDETheme::applyPreset()` in `kde.cpp`):
+
+1. Default presets only: `plasma-apply-lookandfeel --apply <package>` (or the older `lookandfeeltool`). Never with `--resetLayout`, which would throw away the user's panels.
+2. `plasma-apply-colorscheme <scheme>`.
+3. `kwriteconfig6 --file ~/.config/kdeglobals --group KDE --key widgetStyle --notify <style>`.
+4. `plasma-apply-desktoptheme <theme>`.
+5. `kwriteconfig6` for `kwinrc [org.kde.kdecoration2]` `library` and `theme`. Both must change together, otherwise switching between Breeze and an Aurorae theme does nothing.
+6. `qdbus6 org.kde.KWin /KWin reconfigure`, so the running KWin picks up the decoration now (optional step).
+7. `/usr/lib/plasma-changeicons <icons>`, which writes `kdeglobals [Icons] Theme` and tells running apps to reload their icons. If it fails, `kwriteconfig6` writes the key instead.
+8. `plasma-apply-cursortheme <cursors>`.
+
+Every `kwriteconfig6` call passes `--notify`, so running apps see the change as they would from System Settings. The global theme is applied even though the explicit steps follow, because in Plasma 6 a global theme only writes `~/.config/kdedefaults/`, which any explicit user setting (for example from an earlier ALG preset) still overrides.
+
+**Detection** reads `[General] ColorScheme` from `kdeglobals` the way KConfig merges it: `~/.config/kdeglobals`, then `~/.config/kdedefaults/kdeglobals`, then the system config directories (usually `/etc/xdg`). No value means Plasma's default, Breeze Light. A scheme starting with `Qogir` is an ALG preset; `BreezeDark`, `BreezeLight` or `Breeze` is a default preset. For any other scheme no card is checked, and the lightness of `[Colors:Window] BackgroundNormal` decides whether Archer's own look is dark. The `[KDE] LookAndFeelPackage` key isn't used: the ALG presets don't change it, so it goes stale.
+
+</TabItem>
+<TabItem label="GNOME">
+
+| `gsettings` key | Adwaita Light | Adwaita Dark | Orchis Red Light | Orchis Red Dark |
+| --- | --- | --- | --- | --- |
+| `org.gnome.desktop.interface icon-theme` | `Adwaita` | `Adwaita` | `Tela-circle` | `Tela-circle-dark` |
+| `org.gnome.desktop.interface gtk-theme` | `Adwaita` | `Adwaita-dark` | `Orchis-Red-Light` | `Orchis-Red-Dark` |
+| `org.gnome.desktop.interface color-scheme` | `prefer-light` | `prefer-dark` | `prefer-light` | `prefer-dark` |
+| `org.gnome.desktop.interface cursor-theme` | `Adwaita` | `Adwaita` | `Vimix-cursors` | `Vimix-cursors` |
+| `org.gnome.shell.extensions.user-theme name` | empty | empty | `Orchis-Red-Light` | `Orchis-Red-Dark` |
+
+Each row is one `gsettings set <schema> <key> <value>` call (`GNOMETheme::applyPreset()` in `gnome.cpp`). The shell theme needs the User Themes extension. For the default presets the empty value only resets it, so that step is optional there; for the ALG presets it is required.
+
+**Detection** runs `gsettings get` for `color-scheme` and `gtk-theme`. A GTK theme containing `orchis` means an ALG preset; light or dark comes from the color scheme (or the GTK theme name if the color scheme is empty). If neither key can be read, the result is marked unknown and nothing changes on the page.
+
+</TabItem>
+<TabItem label="Xfce">
+
+| `xfconf-query` channel and property | Adwaita Light | Adwaita Dark | Qogir Light | Qogir Dark |
+| --- | --- | --- | --- | --- |
+| `xsettings /Net/ThemeName` | `Adwaita` | `Adwaita-dark` | `Qogir-Light` | `Qogir-Dark` |
+| `xsettings /Net/IconThemeName` | `Adwaita` | `Adwaita` | `Tela-circle` | `Tela-circle-dark` |
+| `xsettings /Gtk/CursorThemeName` | `default` | `default` | `mcmojave-cursors` | `mcmojave-cursors` |
+| `xfwm4 /general/theme` | `Default` | `Default` | `Qogir-Light` | `Qogir-Dark` |
+
+Each row is one `xfconf-query -c <channel> -p <property> --create -t string -s <value>` call (`XFCETheme::applyPreset()` in `xfce.cpp`). `--create` matters on a fresh profile where the property doesn't exist yet. xfwm4 has no Adwaita theme, so the default presets use its own `Default` window theme.
+
+**Detection** reads `xsettings /Net/ThemeName`. A name containing `qogir` means an ALG preset; light or dark comes from the name.
+
+</TabItem>
+</Tabs>
+
+Light or dark from a theme name is decided by `Themes::isDarkTheme()`, which looks for `dark`, `breezedark`, `qogirdark`, `prefer-dark` or `orchis-dark` in the lowercased name.
+
+## Where the themes come from
+
+The tools and themes are optional dependencies of the `archer` package, because each edition already ships its own desktop's tools:
+
+| Package | Provides |
+| --- | --- |
+| `plasma-workspace`, `kconfig`, `qt6-tools` | The `plasma-apply-*` tools and `plasma-changeicons`, `kwriteconfig6`, `qdbus6` |
+| `alg-plasma-settings` | The Qogir color schemes, Aurorae decorations and Plasma style for KDE |
+| `glib2` | `gsettings` |
+| `orchis-theme` | The Orchis Red GTK and shell themes for GNOME |
+| `xfconf` | `xfconf-query` |
+| `alg-qogir-theme` | The Qogir GTK and xfwm4 themes for Xfce |
+| `tela-circle-icon` | The Tela Circle icons (all desktops) |
+| `mcmojave-cursors` | The McMojave cursors (KDE Plasma and Xfce) |
+| `vimix-cursors` | The Vimix cursors (GNOME) |
+
+## Previews
+
+Each card shows `:/previews/<desktop>-<preset id>.png` (for example `kde-alg-dark.png`) if that resource exists, otherwise a drawn light or dark swatch. CMake compiles in every PNG in `assets/previews/`, so adding or replacing a preview means dropping the file there and re-running CMake. Previews are screenshots of the preset applied in a VM, cropped to 16:10 and scaled to 480x300; the cards show them at 200x125.
+
+## Changing or adding a preset
+
+To change what a preset applies, edit its configuration struct in the desktop's file, for example `KDETheme::ALG_DARK_CONFIG` in `kde.cpp` or `GNOMETheme::ALG_DARK_THEME` in `gnome.cpp`. If the change adds a step, record it in `applyPreset()` with `result.record(tr("<step name>"), runCommand(...))`, and pass `true` as the third argument if the step may fail without the preset counting as failed.
+
+To add a fifth preset on one desktop:
+
+1. Add a configuration struct and a branch for the new id in that desktop's `configFor()`.
+2. Add a `ThemePreset` entry to its `availablePresets()`. The family name decides which group the card appears in.
+3. Teach `currentTheme()` to recognize it, or the card will never show as checked.
+4. Add `assets/previews/<desktop>-<id>.png`.
+5. Add tests in `tests/unit/test_themes.cpp`.
+
+The other desktops are unaffected, since `ThemePage` builds its cards from whatever `availablePresets()` returns. A new package the preset depends on belongs in the PKGBUILD's `optdepends` and in the edition's package list.
+
+To support another desktop, write a new `ThemeManager` subclass, return it from `getThemeManager()`, and add a branch for it in `Resolution::commandFor()` as well.
+
+## Testing theme code
+
+The theme managers are built to run without a live desktop:
+
+- `KDETheme` takes a `Locations` struct: the user config directory, the system config directories and a directory of programs. Tests point it at fixture files in `tests/fixtures/kde/` and at fake `plasma-apply-*` and `kwriteconfig6` scripts that log their arguments.
+- `GNOMETheme` and `XFCETheme` take the path of the `gsettings` or `xfconf-query` program to run, so tests pass a fake one.
+
+`tests/unit/test_themes.cpp` shows both patterns: `writeFakeProgram()` writes a small shell script into a `QTemporaryDir`, and the test checks the exact argument lists the manager ran. Run just these tests with:
+
+```sh
+./build/tests/archer_tests "[themes]"
+```
