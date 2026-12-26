@@ -102,4 +102,4 @@ Archer follows the C++ rules shared by ALG's apps, in its own style:
 - **Logging:** `spdlog::debug()` for detail, `info()` for actions taken, `warn()` and `error()` for failures.
 - **Desktops:** anything desktop-specific must work on KDE Plasma, GNOME and XFCE, both on the live ISO and on an installed system.
 
-Before you open a pull request against `main`, run the full build, `ctest` and the clang-format check. CI runs them too, plus a build with AddressSanitizer and UndefinedBehaviorSanitizer. Add a line to `CHANGELOG.md` under **Unreleased**.
+Open your pull request against the current `4.x/<topic>` work branch, not `main` (see [Code style and pull requests](/contributing/code-style/#pull-requests)). Before you open it, run the full build, `ctest` and the clang-format check. CI runs them too when the work branch is merged into `main`, plus a build with AddressSanitizer and UndefinedBehaviorSanitizer. Add a line to `CHANGELOG.md` under **Unreleased**.

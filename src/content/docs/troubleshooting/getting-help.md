@@ -1,6 +1,6 @@
 ---
 title: Getting help and reporting bugs
-description: What to include when you ask for help or report a bug in ALG, how to collect logs, and where to report each kind of problem.
+description: What to include when you ask for help or report a bug in ALG, how to collect logs, and where to report it.
 sidebar:
   order: 7
 ---
@@ -72,30 +72,13 @@ Logs can contain your user name, host name, network names and similar details. R
 
 ## Where to ask and report
 
-### Ask the community
+Ask questions and report bugs on ALG's [Discord](https://discord.gg/NgAFEw9Tkf). This covers problems with ALG itself, the installer, Archer, Explorer, ALG's packages and this documentation. Don't report them as GitHub issues or on the Arch Linux forums: ALG is set up differently from a plain Arch Linux install, and the ALG developers read Discord.
 
-For questions, and for problems you're not sure are bugs, join the ALG community:
+1. Join the [Discord](https://discord.gg/NgAFEw9Tkf) server.
+2. Search it first. Someone may have reported the problem already.
+3. Describe the problem with the details from [What to include](#what-to-include), and attach the logs.
 
-- [Discord](https://discord.gg/NgAFEw9Tkf), the main support channel
-- [Telegram](https://t.me/archlinuxgui)
-
-### Report a bug on GitHub
-
-ALG's source code is on GitHub at [github.com/arch-linux-gui](https://github.com/arch-linux-gui). Each part of ALG has its own repository there, a project folder with its own history and issue list. An issue is a bug report or request.
-
-1. Find the repository that matches the problem in the table below.
-2. Search the repository's existing issues. Someone may have reported the problem already.
-3. If not, open a new issue. You need a GitHub account.
-
-| Problem with | Repository |
-| --- | --- |
-| Archer, the welcome app (Hardware and Drivers, mirrors, themes, updates) | [archer](https://github.com/arch-linux-gui/archer/issues) |
-| Explorer, the app store (installing, updating, AUR builds, Chaotic-AUR setup) | [explorer](https://github.com/arch-linux-gui/explorer/issues) |
-| The live USB, its boot menu, the installer or the preinstalled packages of the KDE Plasma edition | [alg-plasma](https://github.com/arch-linux-gui/alg-plasma/issues) |
-| The same for the GNOME edition | [alg-gnome](https://github.com/arch-linux-gui/alg-gnome/issues) |
-| The same for the XFCE edition | [alg-xfce](https://github.com/arch-linux-gui/alg-xfce/issues) |
-| The desktop's default settings and appearance after installing | [alg-plasma-settings](https://github.com/arch-linux-gui/alg-plasma-settings/issues), [alg-gnome-settings](https://github.com/arch-linux-gui/alg-gnome-settings/issues) or [alg-xfce-settings](https://github.com/arch-linux-gui/alg-xfce-settings/issues) |
-| This documentation | [docs](https://github.com/arch-linux-gui/docs/issues) |
+You can also ask the community on [Telegram](https://t.me/archlinuxgui), but report bugs on Discord.
 
 ### Problems that aren't ALG's
 
@@ -105,4 +88,4 @@ ALG installs its software from Arch Linux's repositories. Some problems belong e
 - **AUR packages** are maintained by their AUR maintainers; see [Report the problem to the AUR maintainer](/troubleshooting/aur-builds/#report-the-problem-to-the-aur-maintainer).
 - **Chaotic-AUR packages**: see [Chaotic-AUR's documentation](https://aur.chaotic.cx/docs).
 
-If you're not sure where a problem belongs, ask on Discord first.
+If you're not sure where a problem belongs, report it on Discord.

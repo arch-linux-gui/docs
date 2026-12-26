@@ -13,20 +13,20 @@ Booting is the process in which a computer starts an operating system. First the
 
 ### The computer ignores the USB stick or refuses to boot it
 
-**Cause:** Secure Boot is turned on. Secure Boot is a firmware setting that only starts boot loaders signed with a key the firmware trusts. Like the Arch Linux installation images, the ALG ISO doesn't support Secure Boot.
+**Cause:** Secure Boot is turned on. Secure Boot is a firmware setting that only starts boot loaders signed with a key the firmware trusts. ALG doesn't support Secure Boot: the ALG ISO is not signed for it.
 
 **Fix:**
 
 <Steps>
 
 1. Restart the computer and open the firmware settings. On most computers you press <kbd>F2</kbd>, <kbd>Del</kbd> or <kbd>F10</kbd> right after power-on.
-2. Disable Secure Boot.
+2. Turn off Secure Boot.
 3. Save the settings and restart.
 4. Choose the USB stick from the firmware's boot menu.
 
 </Steps>
 
-The installed system doesn't use Secure Boot either, so leave it off. See [Disabling Secure Boot](https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#Disabling_Secure_Boot) on the Arch Wiki.
+The installed system doesn't support Secure Boot either, so leave it off. See [Disabling Secure Boot](https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#Disabling_Secure_Boot) on the Arch Wiki.
 
 ### The USB stick was written but doesn't show up, or stops with an error early on
 

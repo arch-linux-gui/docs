@@ -11,7 +11,7 @@ sidebar:
 2. Turn the computer on. Right away, press the key that opens its boot menu, several times. The key depends on the manufacturer. Common keys are F8, F11, F12 and Esc.
 3. In the boot menu, select the USB stick with the arrow keys and press Enter.
 
-If the computer starts its existing system instead, or refuses to start the stick, turn off Secure Boot in the firmware settings and try again. Secure Boot only starts systems signed with a trusted key, and the ALG ISO is not signed.
+If the computer starts its existing system instead, or refuses to start the stick, turn off Secure Boot in the firmware settings and try again. Secure Boot only starts systems signed with a trusted key. ALG doesn't support Secure Boot: the ISO is not signed for it.
 
 ## The boot menu
 

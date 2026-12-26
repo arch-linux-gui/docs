@@ -14,7 +14,7 @@ Each hypervisor has **guest tools**: programs inside the virtual machine that ta
 - **Boot entry:** use the default entry, **ALG with free and open source graphics drivers (nouveau)**. Virtual graphics cards don't need NVIDIA's driver.
 - **Resources:** give the virtual machine at least 2 CPU cores, 2 GB of RAM and 10 GB of disk. 4 cores, 4 GB of RAM or more and 50 GB of disk are better. The installer refuses to continue with less than 1 GB of RAM or 10 GB of disk.
 - **Firmware:** ALG installs on both UEFI and BIOS virtual machines. Choose before you install, because switching the firmware type afterwards leaves the installed system unable to start.
-- **Secure Boot:** turn it off if your hypervisor enables it for UEFI machines. The ALG ISO doesn't support Secure Boot.
+- **Secure Boot:** turn it off if your hypervisor enables it for UEFI machines. ALG doesn't support Secure Boot.
 
 Archer's **Hardware and Drivers** page detects the hypervisor and shows whether its guest tools are installed.
 

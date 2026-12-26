@@ -42,7 +42,8 @@ If you want to work on Archer or Explorer, also read the
 
 ## Getting in touch
 
-Bug reports and feature requests go to the GitHub issues of the repository
-concerned (see [Ways to contribute](/contributing/ways-to-contribute/)). For
-questions and discussion, join the community on
-[Discord](https://discord.gg/NgAFEw9Tkf) or [Telegram](https://t.me/archlinuxgui).
+Report bugs and suggest features on ALG's
+[Discord](https://discord.gg/NgAFEw9Tkf), not as GitHub issues.
+[Getting help and reporting bugs](/troubleshooting/getting-help/) says what to
+include. For questions and discussion, join the community on Discord or
+[Telegram](https://t.me/archlinuxgui).

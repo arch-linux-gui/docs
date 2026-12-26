@@ -21,7 +21,7 @@ You also need:
 
 - A USB stick large enough for the ISO you download. Writing the ISO erases everything on the stick.
 - Firmware that can start the computer from USB. The firmware is the program built into the computer that runs before any operating system. It works in one of two modes: UEFI (on most newer computers) or legacy BIOS (on older ones). The ALG USB stick starts in both modes.
-- Secure Boot turned off in your firmware settings. Secure Boot is a firmware feature that starts only operating systems signed with a trusted key. The ALG ISO is not signed for Secure Boot, so the firmware refuses to start it while Secure Boot is on.
+- Secure Boot turned off in your firmware settings. Secure Boot is a firmware feature that starts only operating systems signed with a trusted key. ALG doesn't support Secure Boot: the ISO is not signed for it, so the firmware refuses to start it while Secure Boot is on.
 
 XFCE is the lightest of the three editions. It is the best choice for computers close to the minimum. KDE Plasma and GNOME run more smoothly with the recommended amount of memory.
 

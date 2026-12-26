@@ -154,20 +154,27 @@ live ISO and on an installed system. Say in your pull request where you tested.
 
 ## Pull requests
 
-1. Fork the repository (make your own copy of it on GitHub). Create a branch
-   from the branch where current work happens (see the
-   [repository map](/contributing/repositories/)).
+Open pull requests against the repository's development branch: `dev`,
+`devel`, or the current work branch, such as `0.5.x` in Explorer, a `4.x/...`
+branch in Archer or `codeberg` in the Calamares fork. Use `main` or `master`
+only when the repository has no development branch. The
+[repository map](/contributing/repositories/) names the branch for each
+repository.
+
+1. Fork the repository (make your own copy of it on GitHub). Create your
+   branch from the development branch.
 2. Keep each pull request to one repository and one topic. If a change needs
    matching changes elsewhere, such as all three ISO profiles or a PKGBUILD,
    open one pull request per repository and link them to each other.
 3. Before opening it, build, run the tests and check the formatting as
    described above.
-4. Open the pull request against that same work branch. Describe what changed
-   and why, link the issue it fixes, and say how you tested it (edition, live
-   or installed, real hardware or virtual machine). Screenshots help for
-   visible changes.
-5. Pull requests to `main` are checked by CI (formatting, build and tests).
-   Fix anything it reports, then wait for a maintainer's review.
+4. Open the pull request against the development branch. Describe what
+   changed and why, mention the bug report it fixes, and say how you tested it
+   (edition, live or installed, real hardware or virtual machine). Screenshots
+   help for visible changes.
+5. In Archer and Explorer, CI (formatting, build and tests) runs on pull
+   requests to `main`, not on pull requests to a work branch. Run the checks
+   yourself, fix anything they report, then wait for a maintainer's review.
 
 Pull requests to the installer fork (`calamares`) should contain only
 ALG-specific changes. The fork follows upstream Calamares, the original

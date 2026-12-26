@@ -157,6 +157,8 @@ While a launch check blocks that operation, `ActionGate` disables the button and
 
 ## Before you open a pull request
 
+Open the pull request against the current version branch (now `0.5.x`), not `main`. See [Code style and pull requests](/contributing/code-style/#pull-requests).
+
 1. The build has no warnings under `-Wall -Wextra -Wpedantic`.
 2. `ctest --test-dir build --output-on-failure` passes, including `helper_integration` if you touched the helper or `PackageManager`.
 3. The `clang-format --dry-run --Werror` check passes.

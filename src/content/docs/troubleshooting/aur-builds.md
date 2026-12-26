@@ -123,4 +123,4 @@ If the problem is in the package (a missing dependency, a broken download, a bui
 3. Add a comment with the error message and the relevant lines of the build log. Don't paste whole logs or `PKGBUILD`s into comments; use a pastebin, a website that stores text and gives you a link to it.
 4. If the package is outdated rather than broken, use **Flag package out-of-date** instead.
 
-See [Arch User Repository](https://wiki.archlinux.org/title/Arch_User_Repository) on the Arch Wiki for more. Report problems with Explorer itself (not with a package) to ALG; see [Getting help and reporting bugs](/troubleshooting/getting-help/).
+See [Arch User Repository](https://wiki.archlinux.org/title/Arch_User_Repository) on the Arch Wiki for more. Report problems with Explorer itself (not with a package) on ALG's [Discord](https://discord.gg/NgAFEw9Tkf); see [Getting help and reporting bugs](/troubleshooting/getting-help/) for what to include.

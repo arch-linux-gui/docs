@@ -105,5 +105,5 @@ If an update fails, see [Troubleshooting](/troubleshooting/). The Arch Wiki expl
 - **Documentation**: [Troubleshooting](/troubleshooting/) covers common problems.
 - **Arch Wiki**: ALG is Arch Linux underneath, so the [Arch Wiki](https://wiki.archlinux.org/) answers most questions about the system, hardware and software.
 - **Community**: ask on ALG's [Discord](https://discord.gg/NgAFEw9Tkf) or [Telegram](https://t.me/archlinuxgui).
-- **Bug reports**: report problems in the matching repository of the [arch-linux-gui GitHub organization](https://github.com/arch-linux-gui), for example [Archer](https://github.com/arch-linux-gui/archer/issues) or [Explorer](https://github.com/arch-linux-gui/explorer/issues). Archer's **Copy for bug reports** gives you a hardware summary to paste in.
+- **Bug reports**: report problems on [Discord](https://discord.gg/NgAFEw9Tkf). Archer's **Copy for bug reports** gives you a hardware summary to paste in. [Getting help and reporting bugs](/troubleshooting/getting-help/) lists what else to include.
 - **Website**: [arkalinuxgui.org](https://arkalinuxgui.org) has downloads, release notes and video tutorials.

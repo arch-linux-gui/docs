@@ -21,35 +21,27 @@ before and after a release is one of the most useful things you can do.
 4. After installing, run the welcome app (Archer) and the app store
    (Explorer). Update the system and reboot.
 
-When something goes wrong, open an issue on GitHub in the repository that
-matches the problem. An issue is a bug report or request that others can read
-and answer. See the [repository map](/contributing/repositories/) for the full
-list of repositories. In short:
-
-| The problem is in | Report it at |
-| --- | --- |
-| The welcome app (Archer) | [archer issues](https://github.com/arch-linux-gui/archer/issues) |
-| The app store (Explorer) | [explorer issues](https://github.com/arch-linux-gui/explorer/issues) |
-| The live ISO, boot menu or installed packages of one edition | [alg-plasma](https://github.com/arch-linux-gui/alg-plasma/issues), [alg-gnome](https://github.com/arch-linux-gui/alg-gnome/issues) or [alg-xfce](https://github.com/arch-linux-gui/alg-xfce/issues) |
-| These docs | [docs issues](https://github.com/arch-linux-gui/docs/issues) |
-
-If you are not sure which repository is right, pick the edition's ISO
-repository, or ask on [Discord](https://discord.gg/NgAFEw9Tkf) first.
+When something goes wrong, report it on ALG's
+[Discord](https://discord.gg/NgAFEw9Tkf). Bugs in the installer, Archer,
+Explorer, the ISOs, ALG's packages and these docs are all reported there, not
+as GitHub issues.
 
 A good bug report includes:
 
 - The edition and ISO version, for example `alg-gnome-2026.12-x86_64.iso`.
 - Whether it happened in the live session or on an installed system.
 - Your hardware. In Archer, **Hardware and Drivers** has a **Copy for bug
-  reports** button. It copies a plain-text summary that you can paste into the
-  issue.
+  reports** button. It copies a plain-text summary that you can paste into
+  your report.
 - The steps that lead to the problem, what you expected, and what happened
   instead.
 - Error messages or logs. In Explorer, **Show Logs** has **Copy Log** and
-  **Save Log...** for the last operation.
+  **Save Log...** for the last operation. For installer problems, attach the
+  installer log.
 
-Search the existing issues first. Adding details to an open issue helps more
-than a duplicate.
+Search Discord first. Adding details to an existing report helps more than a
+duplicate. [Getting help and reporting bugs](/troubleshooting/getting-help/)
+explains how to collect each log.
 
 ## Improve the documentation
 
@@ -76,7 +68,7 @@ ALG's own software:
 - **custom-installer-modules**, Python modules for the installer.
 
 Small, focused pull requests are the quickest to review. For a larger change,
-open an issue first and describe what you plan to do.
+describe what you plan to do on [Discord](https://discord.gg/NgAFEw9Tkf) first.
 
 ## Maintain packages and ISO profiles
 
@@ -128,5 +120,5 @@ npm run build
 
 Archer and Explorer mark their user-visible text for translation. Neither app
 ships translation files yet, so there is no translation work to join at the
-moment. If you would like to help set it up, open an issue in the app's
-repository.
+moment. If you would like to help set it up, say so on
+[Discord](https://discord.gg/NgAFEw9Tkf).
