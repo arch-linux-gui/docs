@@ -1,0 +1,168 @@
+---
+title: Code style and pull requests
+description: Build, test and format Archer and Explorer, the C++ and Qt rules both apps follow, and how to send a pull request.
+sidebar:
+  order: 6
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+This page covers ALG's two C++ apps, [Archer](https://github.com/arch-linux-gui/archer)
+(the welcome app) and [Explorer](https://github.com/arch-linux-gui/explorer)
+(the app store). For how they work inside, see the [Developer Docs](/developer/)
+and each repository's `CONTRIBUTING.md`. The pull request advice at the end
+applies to every ALG repository.
+
+## Build and test
+
+Both apps use C++20, Qt6 Widgets (no QML), CMake, spdlog for logging and
+Catch2 v3 with CTest for tests.
+
+<Tabs>
+<TabItem label="Archer">
+
+```sh
+sudo pacman -S --needed base-devel cmake git qt6-base spdlog fmt catch2 clang
+git clone https://github.com/arch-linux-gui/archer.git
+cd archer
+bash scripts/install-hooks.sh
+```
+
+</TabItem>
+<TabItem label="Explorer">
+
+```sh
+sudo pacman -S --needed base-devel cmake git qt6-base qt6-svg pkgconf spdlog catch2 clang
+git clone https://github.com/arch-linux-gui/explorer.git
+cd explorer
+bash scripts/install-hooks.sh
+```
+
+Explorer links against libalpm, which comes with `pacman`.
+
+</TabItem>
+</Tabs>
+
+`scripts/install-hooks.sh` installs the pre-commit hook that bumps `VERSION`
+(see [Versions](/contributing/release-flow/#versions)). Then build and run the
+tests:
+
+```sh
+cmake -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build -j"$(nproc)"
+ctest --test-dir build --output-on-failure
+```
+
+Pass `-DBUILD_TESTING=OFF` to the first command to build without Catch2.
+`./build.sh` makes a clean Release build.
+
+Builds must stay free of warnings under `-Wall -Wextra -Wpedantic`.
+
+## Formatting
+
+Each repository has its own `.clang-format`, and CI rejects pull requests that
+don't follow it. Check before you push:
+
+```sh
+find src tests \( -name '*.cpp' -o -name '*.h' \) -print0 | xargs -0 clang-format --dry-run --Werror
+```
+
+Replace `--dry-run --Werror` with `-i` to fix the files in place.
+
+The two styles differ, so follow the one of the repository you're in:
+
+| | Archer | Explorer |
+| --- | --- | --- |
+| Base style | WebKit, Allman braces, 120 columns | WebKit, Allman braces, 120 columns |
+| Spaces inside `( )`, `[ ]`, `< >` | Yes: `foo( a, b )` | No: `foo(a, b)` |
+| Return type of top-level definitions | On its own line | Same line |
+| File names | `PascalCase.cpp` (`utils/themes/` lowercase) | `snake_case.cpp` |
+| Member variables | `camelCase` | `m_camelCase` |
+| Signals | `Q_SIGNALS` / `Q_EMIT` | `signals` / `emit` |
+
+Both use 4-space indentation, braces on every block, comma-first constructor
+initializer lists and `Type* name` pointer alignment.
+
+## Rules for new code
+
+Both apps follow the same rules. Reviewers will ask for changes that break
+them.
+
+**Running programs**
+- Start processes with `QProcess::start(program, arguments)`. Never build a
+  `sh -c` or `bash -c` command line from strings, especially strings that come
+  from the AUR, search results or configuration files. Put `--` before package
+  names.
+- Check that the process started, that it exited normally and its exit code.
+  An exit code of 0 alone doesn't mean success: it is also 0 when the process
+  crashed or could not start.
+
+**Privileges**
+- Run only the smallest possible command as root. Never run `yay`, `paru` or
+  `makepkg` as root.
+- Don't write to fixed paths under `/tmp` that root then reads; use
+  `QTemporaryFile` or pass data on standard input.
+
+**pacman**
+- No partial upgrades: never `pacman -Sy` without `-u`.
+- Don't remove packages with `-Rdd` by default.
+- Compare package versions with `alpm_pkg_vercmp`, never as strings.
+- If the database is locked, tell the user another package manager is running.
+  Don't delete `db.lck` without checking that no pacman is running.
+
+**Threads**
+- Never block the GUI thread: no `QProcess::execute`, `waitForFinished`,
+  nested event loops or `processEvents()` in UI code. Use QProcess's signals,
+  or `QtConcurrent::run` with a `QFutureWatcher`.
+- Touch widgets only from the GUI thread. libalpm is not thread-safe: give it
+  one owner thread or one lock.
+
+**Qt and C++**
+- Give every QObject a parent and hold it with a plain pointer; don't also wrap
+  it in a smart pointer. Wrap C handles (such as libalpm's) in
+  `std::unique_ptr` with a custom deleter.
+- Use new-style `connect` with a context object for every lambda.
+- Show untrusted text (AUR descriptions, URLs) with `Qt::PlainText`; check that
+  links are `http` or `https`.
+- Don't hard-code `/usr/share/...` paths or use the current directory to find
+  files: use Qt resources or paths set by CMake. Per-user files go under
+  `QStandardPaths`.
+- Mark overrides `override`, single-argument constructors `explicit`, and
+  wrap user-visible strings in `tr()`.
+- Move logic out of widgets into plain functions (`utils/` in Archer, `core/`
+  in Explorer) and give them Catch2 tests. Tests must not depend on the state
+  of the machine they run on.
+
+Both apps must work on all three editions (KDE Plasma, GNOME and XFCE), on the
+live ISO and on an installed system. Say in your pull request where you tested.
+
+## Commits
+
+- One logical change per commit, with a short subject line in the imperative
+  ("Add ...", "Fix ..."). The apps often start it with the area changed, for
+  example `search: hide AUR results that an enabled repository ships prebuilt`.
+- Use the body to explain why, when the subject doesn't make it obvious.
+- In Archer and Explorer, let the pre-commit hook bump `VERSION`. Don't edit
+  it by hand for a patch bump.
+
+## Pull requests
+
+1. Fork the repository and create a branch from the branch where current work
+   happens (see the [repository map](/contributing/repositories/)).
+2. Keep each pull request to one repository and one topic. If a change needs
+   matching changes elsewhere, such as all three ISO profiles or a PKGBUILD,
+   open one pull request per repository and link them to each other.
+3. Before opening it, build, run the tests and check the formatting as
+   described above.
+4. Open the pull request against that same work branch. Describe what changed
+   and why, link the issue it fixes, and say how you tested it (edition, live
+   or installed, real hardware or virtual machine). Screenshots help for
+   visible changes.
+5. Pull requests to `main` are checked by CI (formatting, build and tests).
+   Fix anything it reports, then wait for a maintainer's review.
+
+Pull requests to the installer fork (`calamares`) should contain only
+ALG-specific changes. It follows upstream Calamares closely, and reformatting
+or refactoring makes merging upstream releases harder; send general
+improvements to [upstream Calamares](https://codeberg.org/Calamares/calamares)
+instead.

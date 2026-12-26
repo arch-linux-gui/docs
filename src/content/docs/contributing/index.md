@@ -1,9 +1,44 @@
 ---
 title: Contributing
-description: How to report bugs, suggest features and contribute code, packages or documentation to ALG.
+description: How to help Arka Linux GUI, from testing ISOs and reporting bugs to code, packages, artwork and documentation.
 sidebar:
   order: 0
   label: Overview
 ---
 
-This section explains how to help ALG: reporting bugs and requesting features, the layout of the GitHub organization, building packages and ISOs, and contributing to these docs.
+ALG is a small, volunteer-run project, and every kind of help counts: trying a
+new ISO and reporting what breaks, fixing a typo in these docs, or sending a
+patch to the welcome app. The project aims to release new ISOs every month, so
+changes that make releasing easier are especially welcome.
+
+All of ALG's source code is on GitHub, in the
+[arch-linux-gui](https://github.com/arch-linux-gui) organization. You don't need
+anyone's permission to start: fork a repository, make your change and open a
+pull request.
+
+## In this section
+
+- [Ways to contribute](/contributing/ways-to-contribute/): testing, bug
+  reports, documentation, code, packaging, artwork and the website.
+- [Repository map](/contributing/repositories/): which repository holds what,
+  and which branch to work on.
+- [How a change reaches the ISO](/contributing/release-flow/): the path from a
+  source repository through a package to a released ISO, and how versions are
+  numbered.
+- [Building packages](/contributing/building-packages/): build an ALG package in
+  a clean chroot with `build-packages.sh`.
+- [Building an ISO](/contributing/building-an-iso/): build an edition with
+  `mkarchiso` and boot it in a virtual machine.
+- [Code style and pull requests](/contributing/code-style/): conventions for
+  Archer and Explorer, commit messages and pull requests.
+- [Editing these docs](/contributing/docs/): fix a page or add a new one.
+
+If you want to work on Archer or Explorer, also read the
+[Developer Docs](/developer/), which describe how the apps work inside.
+
+## Getting in touch
+
+Bug reports and feature requests go to the GitHub issues of the repository
+concerned (see [Ways to contribute](/contributing/ways-to-contribute/)). For
+questions and discussion, join the community on
+[Discord](https://discord.gg/NgAFEw9Tkf) or [Telegram](https://t.me/archlinuxgui).

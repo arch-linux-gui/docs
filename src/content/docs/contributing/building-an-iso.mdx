@@ -1,0 +1,112 @@
+---
+title: Building an ISO
+description: Build an ALG edition from its archiso profile with mkarchiso, boot it in QEMU with run_archiso, and keep the three profiles in step.
+sidebar:
+  order: 5
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Each ALG edition is an [archiso](https://wiki.archlinux.org/title/Archiso)
+profile: [alg-plasma](https://github.com/arch-linux-gui/alg-plasma),
+[alg-gnome](https://github.com/arch-linux-gui/alg-gnome) and
+[alg-xfce](https://github.com/arch-linux-gui/alg-xfce). You can build any of
+them on an Arch-based system.
+
+## What's in a profile
+
+| File or folder | What it does |
+| --- | --- |
+| `profiledef.sh` | ISO name, label, version (the build's year and month), boot modes, file permissions |
+| `packages.x86_64` | Every package installed on the live system, one per line |
+| `pacman.conf` | Repositories used for the build: Arch's `[core]` and `[extra]` plus `[alg-repo]` and `[alg-settings]` |
+| `airootfs/` | Files copied into the live system, such as `/etc/skel` and the scripts the installer runs |
+| `grub/`, `syslinux/`, `efiboot/` | Boot menus for UEFI and BIOS |
+
+Packages built by ALG come from `[alg-repo]` and `[alg-settings]`, so an ISO
+always contains the newest published version of each. To get a change into the
+ISO, it first has to be packaged and published; see
+[How a change reaches the ISO](/contributing/release-flow/).
+
+## Before you start
+
+- Building needs root (`sudo`), because `mkarchiso` creates a chroot and
+  mounts file systems.
+- It needs plenty of free disk space: for one edition, the `work/` folder
+  grows to about 9 to 11 GB and the ISO itself is about 2.5 to 3 GB.
+- It downloads every package on the ISO, so the first build takes a while and
+  depends on your connection and mirrors.
+
+## Build
+
+<Steps>
+
+1. Install archiso, and QEMU and UEFI firmware for testing:
+
+   ```sh
+   sudo pacman -S --needed archiso qemu-desktop edk2-ovmf
+   ```
+
+2. Clone the profile of the edition you want, for example GNOME:
+
+   ```sh
+   git clone https://github.com/arch-linux-gui/alg-gnome.git
+   cd alg-gnome
+   ```
+
+3. Build the ISO from inside the profile folder:
+
+   ```sh
+   sudo mkarchiso -v -w work -o out .
+   ```
+
+   `-w` is the working folder, `-o` the output folder. Add `-r` to delete
+   `work/` when the build finishes.
+
+4. The ISO is in `out/`, named `<profile>-<YYYY.MM>-x86_64.iso`, for example
+   `out/alg-gnome-2026.12-x86_64.iso`.
+
+</Steps>
+
+`mkarchiso` reuses an existing `work/` folder and skips steps it has already
+done, so remove it before building again after you change the profile:
+
+```sh
+sudo rm -rf work out
+```
+
+:::caution
+The `alg-plasma` profile also contains a `buildiso` script. For the KDE profile
+it adds the Chaotic-AUR repository to your system's `/etc/pacman.conf`, and it
+deletes `work/` and `out/`. Run `mkarchiso` directly as shown above if you
+don't want your system's configuration changed. The `services.sh` scripts in
+the profiles are left over from an older build setup; don't run them.
+:::
+
+## Test in a virtual machine
+
+archiso includes `run_archiso`, which boots an ISO in QEMU:
+
+```sh
+run_archiso -i out/alg-gnome-2026.12-x86_64.iso        # UEFI (the default)
+run_archiso -b -i out/alg-gnome-2026.12-x86_64.iso     # BIOS
+```
+
+Run it without `sudo`. `run_archiso -h` lists its other options. It's good for
+checking the boot menus (both entries: open source graphics drivers and NVIDIA
+drivers) and the live session, in both boot modes.
+
+`run_archiso` doesn't attach a hard disk, so to test a full installation use a
+virtual machine manager such as virt-manager or VirtualBox and give the machine
+an empty virtual disk.
+
+## Keep the three profiles in step
+
+The three profiles share most of their files. A change to `packages.x86_64`,
+`profiledef.sh`, `pacman.conf`, the boot menus or `airootfs/` in one edition
+almost always belongs in the other two as well. Make the same change in all
+three repositories and say so in your pull requests. If a change is meant for
+one edition only, explain why.
+
+Also keep in mind that most `airootfs/` scripts affect both the live session
+and the installed system: test both.

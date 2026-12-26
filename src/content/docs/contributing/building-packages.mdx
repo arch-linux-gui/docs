@@ -1,0 +1,108 @@
+---
+title: Building packages
+description: Build an ALG package in a clean chroot with build-packages.sh from alg-pkgbuild, and check it before sending a pull request.
+sidebar:
+  order: 4
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+ALG packages are built with `build-packages.sh` from
+[alg-pkgbuild](https://github.com/arch-linux-gui/alg-pkgbuild). It builds each
+package in a clean chroot, the method described in the Arch Wiki's
+[Building in a clean chroot](https://wiki.archlinux.org/title/DeveloperWiki:Building_in_a_clean_chroot),
+so a missing dependency fails here instead of later in the ISO build.
+
+You need an Arch-based system. Don't run anything here as root: the script
+refuses to, and asks for `sudo` itself where the chroot tools need it.
+
+## Set up
+
+<Steps>
+
+1. Install the build tools:
+
+   ```sh
+   sudo pacman -S --needed base-devel devtools git
+   ```
+
+2. Clone `alg-pkgbuild` and the two binary repositories side by side in one
+   folder. The script compares your build with the published versions, so it
+   needs them even for a test build. The binary repositories are large; a
+   shallow clone is enough:
+
+   ```sh
+   mkdir PKGBUILDs && cd PKGBUILDs
+   git clone -b dev https://github.com/arch-linux-gui/alg-pkgbuild.git
+   git clone --depth 1 https://github.com/arch-linux-gui/alg-repo.git
+   git clone --depth 1 https://github.com/arch-linux-gui/alg-settings.git
+   ```
+
+   If you keep them elsewhere, pass `--repo-dir <folder>` to the script.
+
+</Steps>
+
+## Build a package
+
+Make your change to the PKGBUILD on the `dev` branch, then run a dry run from
+the `alg-pkgbuild` folder:
+
+```sh
+./build-packages.sh --dry-run explorer
+```
+
+The package name is a folder name from `apps/`, `settings/`, `cala-configs/`,
+`utils/` or `calamares/`. `calamares` means the newest
+`calamares/calamares-<version>` folder; give the folder name, such as
+`calamares-3.4.0`, to build an older one. Packages in `testing/` are only built
+when you give their path, for example `testing/alg-theme-cala-config`. You can
+name several packages in one run; one that depends on another built in the same
+run gets the new build installed into its chroot.
+
+The first run creates the chroot in `~/.cache/alg-build/chroot` (change it with
+`--chroot <folder>` or the `ALG_CHROOT` variable). Its `pacman.conf` adds
+`[alg-repo]` and `[alg-settings]` to Arch's `[core]` and `[extra]`, as the ISO
+profiles do. Each run updates the chroot and builds in a throwaway copy of it,
+so nothing is installed on your system.
+
+With `--dry-run` the script stops after building and shows what it would change
+in the binary repositories. The packages are left in `~/.cache/alg-build/`, and
+if a build fails its makepkg logs are copied to `~/.cache/alg-build/logs`.
+
+## Options
+
+| Option | What it does |
+| --- | --- |
+| `--dry-run` | Build, then only show the planned repository changes |
+| `--bump` | Raise the version before building: date-versioned packages get the current month's `YY.MM` (`pkgrel` 1, or `pkgrel` + 1 within the same month), others get `pkgrel` + 1. Edits the PKGBUILD in place; commit that change |
+| `--nocheck` | Skip the PKGBUILD's `check()` |
+| `--repo NAME` | Target `alg-repo` or `alg-settings` instead of the default (`settings/*` go to `alg-settings`, everything else to `alg-repo`) |
+| `--repo-dir DIR` | Folder that holds the `alg-repo` and `alg-settings` clones |
+| `--chroot DIR` | Clean chroot to use; created if missing |
+| `--force` | Allow a version that is not newer than the published one |
+| `--commit` | Commit the binary repository after adding the packages (never pushes) |
+| `-y`, `--yes` | Don't ask before changing the binary repositories |
+
+Without `--dry-run`, and only if every build succeeded and every version is
+newer than the published one, the script copies the packages into
+`alg-repo/x86_64` or `alg-settings/x86_64` and updates the repository database.
+That step, and pushing the result, is done by maintainers: a push publishes the
+package to every ALG user. As a contributor, use `--dry-run` and send your
+PKGBUILD change as a pull request.
+
+## Check the result
+
+1. Run [namcap](https://wiki.archlinux.org/title/Namcap) on the PKGBUILD and on
+   the built package to catch common packaging mistakes:
+
+   ```sh
+   sudo pacman -S --needed namcap
+   namcap apps/explorer/PKGBUILD
+   namcap ~/.cache/alg-build/explorer-*.pkg.tar.zst
+   ```
+
+2. Install the package on a test system or a virtual machine, not on the
+   computer you work on, and check that it does what you expect.
+
+3. Open a pull request against `dev` with the PKGBUILD change. Mention which
+   packages you built and how you tested them.
