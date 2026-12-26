@@ -7,10 +7,12 @@ sidebar:
 
 import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
 
-The ALG ISO is a hybrid image: written byte for byte to a USB stick, it boots on both UEFI and legacy BIOS computers. Use a tool that writes the image as it is (often called "DD mode" or "write image"), not one that copies the files onto the stick.
+To start a computer from the ALG ISO, you write the ISO to a USB stick. The ALG ISO is a hybrid image. This means that when it is copied to a USB stick byte for byte, the stick starts on both UEFI and legacy BIOS computers.
+
+For this reason, use a tool that writes the image exactly as it is. Such tools often call this "DD mode" or "write image". Do not use a tool that copies the files inside the ISO onto the stick: the stick may then not start.
 
 :::caution
-Writing the ISO erases everything on the USB stick. Copy anything you want to keep off it first, and double-check which device you pick: choosing the wrong one erases that disk instead.
+Writing the ISO erases everything on the USB stick. First copy off anything you want to keep. Check carefully which device you select: if you select the wrong one, that disk is erased instead.
 :::
 
 <Tabs syncKey="os">
@@ -18,39 +20,41 @@ Writing the ISO erases everything on the USB stick. Copy anything you want to ke
 
 ### With a graphical tool
 
-- **GNOME Disks**: select the USB stick in the list, open the menu (the three dots) and choose **Restore Disk Image**, then select the ISO.
+- **GNOME Disks**: select the USB stick in the list. Open the menu (the three dots) and choose **Restore Disk Image**. Then select the ISO.
 - **KDE ISO Image Writer** (`isoimagewriter`): choose the ISO and the USB stick, then select **Create**.
-- **balenaEtcher** works too (see the Windows tab).
+- **balenaEtcher** also works (see the Windows tab).
 
 ### With dd
 
+`dd` is a command-line program that copies data byte for byte from one file or device to another.
+
 <Steps>
 
-1. Plug in the USB stick and find its device name:
+1. Plug in the USB stick. This command lists your disks with their size, model and connection type, so you can find the stick's device name:
 
    ```sh
    lsblk -o NAME,SIZE,MODEL,TRAN
    ```
 
-   The stick is the disk with `usb` in the `TRAN` column and the size you expect, for example `sdb`. Use the whole disk (`/dev/sdb`), not a partition (`/dev/sdb1`).
+   The stick is the disk with `usb` in the `TRAN` column and the size you expect, for example `sdb`. Use the whole disk (`/dev/sdb`), not a partition on it (`/dev/sdb1`). A partition is a separate section of a disk.
 
-2. Unmount any of its partitions that your desktop mounted automatically:
+2. Your desktop may have mounted (opened) partitions of the stick automatically. This command unmounts them, so that nothing else uses the stick while you write to it:
 
    ```sh
    sudo umount /dev/sdb?*
    ```
 
-3. Write the ISO, replacing `/dev/sdb` with your stick:
+3. This command writes the ISO to the stick. Replace `/dev/sdb` with your stick:
 
    ```sh
    sudo dd bs=4M if=alg-plasma-2026.12-x86_64.iso of=/dev/sdb conv=fsync oflag=direct status=progress
    ```
 
-   `dd` doesn't ask for confirmation. Wait until it prints a summary and returns to the prompt before you unplug the stick.
+   `dd` does not ask for confirmation. Wait until it prints a summary and the prompt returns. Only then unplug the stick.
 
 </Steps>
 
-You don't need to format the stick first: `dd` overwrites the whole device, including its partition table.
+You do not need to format the stick first. `dd` overwrites the whole device, including its partition table (the list of partitions on the disk).
 
 </TabItem>
 <TabItem label="Windows">
@@ -65,48 +69,60 @@ You don't need to format the stick first: `dd` overwrites the whole device, incl
 
 3. Select **SELECT** and choose the ALG ISO.
 
-4. Select **START**. When Rufus says it detected an ISOHybrid image, choose **Write in DD Image mode** and select **OK**.
+4. Select **START**.
 
-5. Confirm that the stick will be erased and wait until the status bar says **READY**.
+5. Rufus says it detected an ISOHybrid image. Choose **Write in DD Image mode** and select **OK**.
+
+6. Confirm that the stick will be erased. Wait until the status bar says **READY**.
 
 </Steps>
 
-DD Image mode matters: in Rufus's default ISO Image mode the stick may not boot.
+DD Image mode is important. In Rufus's default mode, ISO Image mode, the stick may not start.
 
 ### With balenaEtcher
 
-[balenaEtcher](https://etcher.balena.io/) runs on Windows, macOS and Linux and always writes the image as it is: choose **Flash from file**, pick the ISO, **Select target**, pick the USB stick, then **Flash!**.
+[balenaEtcher](https://etcher.balena.io/) runs on Windows, macOS and Linux. It always writes the image exactly as it is.
+
+<Steps>
+
+1. Choose **Flash from file** and pick the ISO.
+
+2. Choose **Select target** and pick the USB stick.
+
+3. Select **Flash!**.
+
+</Steps>
 
 </TabItem>
 <TabItem label="macOS">
 
-The simplest way is [balenaEtcher](https://etcher.balena.io/) (see the Windows tab). To use the terminal instead:
+The simplest method is [balenaEtcher](https://etcher.balena.io/) (see the Windows tab). To use the terminal instead:
 
 <Steps>
 
-1. Plug in the USB stick and find its disk identifier:
+1. Plug in the USB stick. This command lists your disks, so you can find the stick's identifier:
 
    ```sh
    diskutil list
    ```
 
-   Look for an `(external, physical)` disk of the right size, for example `/dev/disk4`.
+   Look for a disk marked `(external, physical)` with the size you expect, for example `/dev/disk4`.
 
-2. Unmount it (unmount, don't eject):
+2. This command unmounts the stick, so that nothing else uses it while you write to it. Unmount it; do not eject it:
 
    ```sh
    diskutil unmountDisk /dev/disk4
    ```
 
-3. Write the ISO to the raw device (`rdisk`, which is faster), replacing `4` with your disk's number:
+3. This command writes the ISO to the stick. It uses the raw device (`rdisk`), which is faster. Replace `4` with your disk's number:
 
    ```sh
    sudo dd if=alg-plasma-2026.12-x86_64.iso of=/dev/rdisk4 bs=1m
    ```
 
-   `dd` shows no progress; press Ctrl+T to see how far it has got. When it finishes, macOS may say it can't read the disk. Choose **Ignore** or **Eject**.
+   `dd` shows no progress. Press Ctrl+T to see how much it has written. When it finishes, macOS may say that it cannot read the disk. Choose **Ignore** or **Eject**.
 
-4. Eject the stick:
+4. This command ejects the stick, so you can unplug it safely:
 
    ```sh
    diskutil eject /dev/disk4
@@ -119,4 +135,4 @@ The simplest way is [balenaEtcher](https://etcher.balena.io/) (see the Windows t
 
 ## Next step
 
-Plug the stick into the computer you want to use, start it from USB and read [The boot menu and live session](/getting-started/live-session/).
+Plug the stick into the computer you want to use, start the computer from USB, and read [The boot menu and live session](/getting-started/live-session/).

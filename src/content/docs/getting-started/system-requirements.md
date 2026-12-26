@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-ALG runs on 64-bit Intel and AMD PCs (x86_64). 32-bit processors and ARM computers are not supported.
+ALG runs on 64-bit PCs with an Intel or AMD processor. This type of processor is called x86_64. ALG does not support 32-bit processors or ARM computers (ARM is the processor type in most phones and in Apple Silicon Macs).
 
 | | Minimum | Recommended |
 | --- | --- | --- |
@@ -15,17 +15,19 @@ ALG runs on 64-bit Intel and AMD PCs (x86_64). 32-bit processors and ARM compute
 | Graphics | Any GPU or integrated graphics with OpenGL 3.3 or newer | Any GPU or integrated graphics with OpenGL 3.3 or newer |
 | Network | A WPA/WPA2-compatible Wi-Fi card or wired Ethernet | Wi-Fi and Ethernet |
 
+The "minimum" column is the least that works. The "recommended" column gives a comfortable experience.
+
 You also need:
 
-- A USB stick large enough for the ISO you download. Everything on it is erased when you write the ISO.
-- Firmware that can boot from USB, in either UEFI or legacy BIOS mode. ALG's USB stick boots in both.
-- Secure Boot turned off in your firmware settings. The ALG ISO is not signed for Secure Boot.
+- A USB stick large enough for the ISO you download. Writing the ISO erases everything on the stick.
+- Firmware that can start the computer from USB. The firmware is the program built into the computer that runs before any operating system. It works in one of two modes: UEFI (on most newer computers) or legacy BIOS (on older ones). The ALG USB stick starts in both modes.
+- Secure Boot turned off in your firmware settings. Secure Boot is a firmware feature that starts only operating systems signed with a trusted key. The ALG ISO is not signed for Secure Boot, so the firmware refuses to start it while Secure Boot is on.
 
-The XFCE edition is the lightest of the three and the best choice for machines close to the minimum. KDE Plasma and GNOME are more comfortable with the recommended amount of memory.
+XFCE is the lightest of the three editions. It is the best choice for computers close to the minimum. KDE Plasma and GNOME run more smoothly with the recommended amount of memory.
 
 ### NVIDIA graphics
 
-The live USB can start with NVIDIA's open kernel driver, which supports GeForce GTX 16 and RTX 20 series cards and newer. Older NVIDIA cards use the open-source nouveau driver. [The boot menu and live session](/getting-started/live-session/) explains which boot menu entry to choose.
+The live USB can start with NVIDIA's open kernel driver. A driver is the software that lets the system use a piece of hardware. This driver supports GeForce GTX 16 series cards, RTX 20 series cards and newer. Older NVIDIA cards use nouveau, the open-source driver for NVIDIA cards. [The boot menu and live session](/getting-started/live-session/) explains which boot menu entry to choose.
 
 ## Next step
 

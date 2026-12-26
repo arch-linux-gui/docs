@@ -4,7 +4,7 @@ description: Guides for installing, using and contributing to Arka Linux GUI (AL
 template: splash
 hero:
   title: Arka Linux GUI documentation
-  tagline: "This documentation adds to the Arch Wiki. It explains what is specific to ALG: installing it, its own apps, and how the project is built."
+  tagline: "This documentation adds to the Arch Wiki. It covers what is specific to ALG: how to install it, how to use its own apps, and how the project is built."
   image:
     file: ../../assets/alg-logo.png
     alt: Arka Linux GUI logo
@@ -28,9 +28,10 @@ hero:
 import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <Aside title="General Arch Linux topics">
-  ALG is Arch Linux underneath, with KDE Plasma, GNOME or XFCE. For pacman,
-  systemd, hardware support and anything else that isn't specific to ALG, see
-  the [Arch Wiki](https://wiki.archlinux.org/).
+  ALG is Arch Linux underneath, with KDE Plasma, GNOME or XFCE as the desktop.
+  For pacman (the package manager), systemd (the service manager), hardware
+  support and anything else that is not specific to ALG, see the
+  [Arch Wiki](https://wiki.archlinux.org/).
 </Aside>
 
 ## Browse the docs
@@ -44,17 +45,17 @@ import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
   <LinkCard
     title="Installation"
     href="/installation/"
-    description="Write the ISO to a USB stick, boot it and run the installer."
+    description="Write the ISO to a USB stick, start the computer from it and run the installer."
   />
   <LinkCard
     title="Troubleshooting"
     href="/troubleshooting/"
-    description="Fixes for boot, install, driver and update problems."
+    description="Solutions to problems with starting, installing, drivers and updates."
   />
   <LinkCard
     title="Contributing"
     href="/contributing/"
-    description="Report bugs, and contribute code, packages or docs."
+    description="Report bugs, and contribute code, packages or documentation."
   />
   <LinkCard
     title="Developer Docs"
@@ -64,6 +65,6 @@ import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
   <LinkCard
     title="arkalinuxgui.org"
     href="https://arkalinuxgui.org"
-    description="The main website: downloads, news and the project's background."
+    description="The main website: downloads, news and the history of the project."
   />
 </CardGrid>

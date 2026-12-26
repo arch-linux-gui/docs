@@ -7,6 +7,8 @@ sidebar:
 
 import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
 
+ALG is distributed as an ISO file. An ISO file is a disk image: a single file that holds the complete contents of a bootable disk. You write it to a USB stick in the next step.
+
 ## Download
 
 <Steps>
@@ -15,11 +17,11 @@ import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
 
 2. Choose an edition (ALG Plasma, ALG GNOME or ALG XFCE) and select its **Download** button. The ISO is hosted on SourceForge, which starts the download after a few seconds.
 
-3. While it downloads, keep the downloads page open: under each **Download** button is the file's checksum, which you need in the next section.
+3. Keep the downloads page open while the file downloads. Under each **Download** button is the file's checksum. You need it in the next section.
 
 </Steps>
 
-The files are named after the edition and the release (year and month):
+Each file name contains the edition and the release (year and month):
 
 ```
 alg-plasma-YYYY.MM-x86_64.iso
@@ -31,14 +33,14 @@ For example, the KDE Plasma ISO of the December 2026 release is `alg-plasma-2026
 
 ## Verify the checksum
 
-A checksum tells you whether the file on your disk is exactly the file ALG published. A download that was cut short or corrupted produces a different checksum and can fail to boot or install in strange ways, so check it before you write the USB stick.
+A checksum is a short string of letters and digits calculated from the contents of a file. If even one byte of the file changes, the checksum changes too. By comparing checksums, you find out whether the file on your disk is exactly the file ALG published. A download that was cut short or damaged gives a different checksum. Such a file can fail to boot or install in unexpected ways, so check it before you write the USB stick.
 
-The box under each **Download** button is labelled with the algorithm it uses, for example **SHA1 Checksum**. Compute the same kind of checksum of your file and compare the two strings. The commands below use SHA-1; if the page says SHA256, use the SHA-256 variant shown under each command.
+There are several methods (algorithms) for calculating a checksum. The box under each **Download** button names the algorithm it uses, for example **SHA1 Checksum**. Calculate the same kind of checksum for your file and compare the two strings. The commands below use SHA-1. If the page says SHA256, use the SHA-256 variant given under each command.
 
 <Tabs syncKey="os">
 <TabItem label="Linux">
 
-Open a terminal in the folder that holds the ISO and run:
+Open a terminal in the folder that holds the ISO. This command prints the SHA-1 checksum of the file:
 
 ```sh
 sha1sum alg-plasma-2026.12-x86_64.iso
@@ -49,18 +51,18 @@ For SHA-256, use `sha256sum` instead of `sha1sum`.
 </TabItem>
 <TabItem label="Windows">
 
-Open PowerShell in the folder that holds the ISO (in File Explorer, Shift + right-click the folder background and choose **Open PowerShell window here** or **Open in Terminal**) and run:
+Open PowerShell in the folder that holds the ISO. To do this in File Explorer, hold Shift, right-click the empty background of the folder, and choose **Open PowerShell window here** or **Open in Terminal**. This command prints the SHA-1 checksum of the file:
 
 ```powershell
 Get-FileHash -Algorithm SHA1 .\alg-plasma-2026.12-x86_64.iso
 ```
 
-For SHA-256, use `-Algorithm SHA256`. PowerShell prints the checksum in capital letters; that doesn't matter, compare the characters only.
+For SHA-256, use `-Algorithm SHA256`. PowerShell prints the checksum in capital letters. Letter case does not matter: compare only the characters.
 
 </TabItem>
 <TabItem label="macOS">
 
-Open Terminal, change to the folder that holds the ISO (usually `cd ~/Downloads`) and run:
+Open Terminal and change to the folder that holds the ISO (usually `cd ~/Downloads`). This command prints the SHA-1 checksum of the file:
 
 ```sh
 shasum -a 1 alg-plasma-2026.12-x86_64.iso
@@ -71,10 +73,10 @@ For SHA-256, use `shasum -a 256`.
 </TabItem>
 </Tabs>
 
-Replace the file name with the one you downloaded. The command prints a long string of letters and digits:
+Replace the file name with the name of the file you downloaded. The command prints a long string of letters and digits. Compare it with the checksum on the downloads page:
 
-- If it matches the checksum on the downloads page, the file is intact.
-- If it doesn't, delete the file and download it again. If the checksum still differs, tell the ALG team (see [where to get help](/getting-started/first-steps/#get-help)).
+- If the two match, the file is intact.
+- If they differ, delete the file and download it again. If the checksum still differs, tell the ALG team (see [where to get help](/getting-started/first-steps/#get-help)).
 
 ## Next step
 

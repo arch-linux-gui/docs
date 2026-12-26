@@ -27,3 +27,14 @@
   --sl-color-gray-6: #f9f5f5; /* Lightest gray */
   --sl-color-black: #ffffff; /* Light mode black */
 }
+
+/*
+ * Primary buttons (the hero "Download ALG" button). Starlight colours their
+ * text with --sl-color-black, which is white in light mode: 2.3:1 on the ALG
+ * orange, below WCAG AA. Use the dark brown in both themes instead:
+ * #201a18 on #f8930f (light) is 7.5:1, on #f1571c (dark) 5.0:1.
+ */
+.sl-link-button.primary,
+.sl-link-button.primary:hover {
+  color: #201a18;
+}
