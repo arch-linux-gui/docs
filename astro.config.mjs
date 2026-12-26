@@ -4,8 +4,8 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://arch-linux-gui.github.io",
-  base: "docs",
+  // Served from the domain root via GitHub Pages; see public/CNAME.
+  site: "https://docs.arkalinuxgui.org",
   integrations: [
     starlight({
       title: "Arka Linux GUI",
