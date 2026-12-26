@@ -20,6 +20,11 @@ export default defineConfig({
           lang: "de",
         },
       },
+      editLink: {
+        baseUrl: "https://github.com/arch-linux-gui/docs/edit/main/",
+      },
+      // Dates come from git history (the deploy workflow does a full clone).
+      lastUpdated: true,
       logo: {
         src: "./src/assets/alg-logo.png",
       },
