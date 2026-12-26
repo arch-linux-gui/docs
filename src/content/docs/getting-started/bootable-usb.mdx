@@ -1,0 +1,122 @@
+---
+title: Make a bootable USB
+description: Write the ALG ISO to a USB stick on Linux, Windows or macOS.
+sidebar:
+  order: 4
+---
+
+import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+
+The ALG ISO is a hybrid image: written byte for byte to a USB stick, it boots on both UEFI and legacy BIOS computers. Use a tool that writes the image as it is (often called "DD mode" or "write image"), not one that copies the files onto the stick.
+
+:::caution
+Writing the ISO erases everything on the USB stick. Copy anything you want to keep off it first, and double-check which device you pick: choosing the wrong one erases that disk instead.
+:::
+
+<Tabs syncKey="os">
+<TabItem label="Linux">
+
+### With a graphical tool
+
+- **GNOME Disks**: select the USB stick in the list, open the menu (the three dots) and choose **Restore Disk Image**, then select the ISO.
+- **KDE ISO Image Writer** (`isoimagewriter`): choose the ISO and the USB stick, then select **Create**.
+- **balenaEtcher** works too (see the Windows tab).
+
+### With dd
+
+<Steps>
+
+1. Plug in the USB stick and find its device name:
+
+   ```sh
+   lsblk -o NAME,SIZE,MODEL,TRAN
+   ```
+
+   The stick is the disk with `usb` in the `TRAN` column and the size you expect, for example `sdb`. Use the whole disk (`/dev/sdb`), not a partition (`/dev/sdb1`).
+
+2. Unmount any of its partitions that your desktop mounted automatically:
+
+   ```sh
+   sudo umount /dev/sdb?*
+   ```
+
+3. Write the ISO, replacing `/dev/sdb` with your stick:
+
+   ```sh
+   sudo dd bs=4M if=alg-plasma-2026.12-x86_64.iso of=/dev/sdb conv=fsync oflag=direct status=progress
+   ```
+
+   `dd` doesn't ask for confirmation. Wait until it prints a summary and returns to the prompt before you unplug the stick.
+
+</Steps>
+
+You don't need to format the stick first: `dd` overwrites the whole device, including its partition table.
+
+</TabItem>
+<TabItem label="Windows">
+
+### With Rufus
+
+<Steps>
+
+1. Download [Rufus](https://rufus.ie/) and start it.
+
+2. Under **Device**, choose your USB stick.
+
+3. Select **SELECT** and choose the ALG ISO.
+
+4. Select **START**. When Rufus says it detected an ISOHybrid image, choose **Write in DD Image mode** and select **OK**.
+
+5. Confirm that the stick will be erased and wait until the status bar says **READY**.
+
+</Steps>
+
+DD Image mode matters: in Rufus's default ISO Image mode the stick may not boot.
+
+### With balenaEtcher
+
+[balenaEtcher](https://etcher.balena.io/) runs on Windows, macOS and Linux and always writes the image as it is: choose **Flash from file**, pick the ISO, **Select target**, pick the USB stick, then **Flash!**.
+
+</TabItem>
+<TabItem label="macOS">
+
+The simplest way is [balenaEtcher](https://etcher.balena.io/) (see the Windows tab). To use the terminal instead:
+
+<Steps>
+
+1. Plug in the USB stick and find its disk identifier:
+
+   ```sh
+   diskutil list
+   ```
+
+   Look for an `(external, physical)` disk of the right size, for example `/dev/disk4`.
+
+2. Unmount it (unmount, don't eject):
+
+   ```sh
+   diskutil unmountDisk /dev/disk4
+   ```
+
+3. Write the ISO to the raw device (`rdisk`, which is faster), replacing `4` with your disk's number:
+
+   ```sh
+   sudo dd if=alg-plasma-2026.12-x86_64.iso of=/dev/rdisk4 bs=1m
+   ```
+
+   `dd` shows no progress; press Ctrl+T to see how far it has got. When it finishes, macOS may say it can't read the disk. Choose **Ignore** or **Eject**.
+
+4. Eject the stick:
+
+   ```sh
+   diskutil eject /dev/disk4
+   ```
+
+</Steps>
+
+</TabItem>
+</Tabs>
+
+## Next step
+
+Plug the stick into the computer you want to use, start it from USB and read [The boot menu and live session](/getting-started/live-session/).

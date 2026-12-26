@@ -1,0 +1,81 @@
+---
+title: Download and verify the ISO
+description: Download the ALG ISO for your edition and check its checksum on Linux, Windows or macOS.
+sidebar:
+  order: 3
+---
+
+import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Download
+
+<Steps>
+
+1. Open the [downloads page](https://arkalinuxgui.org/downloads) on the ALG website.
+
+2. Choose an edition (ALG Plasma, ALG GNOME or ALG XFCE) and select its **Download** button. The ISO is hosted on SourceForge, which starts the download after a few seconds.
+
+3. While it downloads, keep the downloads page open: under each **Download** button is the file's checksum, which you need in the next section.
+
+</Steps>
+
+The files are named after the edition and the release (year and month):
+
+```
+alg-plasma-YYYY.MM-x86_64.iso
+alg-gnome-YYYY.MM-x86_64.iso
+alg-xfce-YYYY.MM-x86_64.iso
+```
+
+For example, the KDE Plasma ISO of the December 2026 release is `alg-plasma-2026.12-x86_64.iso`.
+
+## Verify the checksum
+
+A checksum tells you whether the file on your disk is exactly the file ALG published. A download that was cut short or corrupted produces a different checksum and can fail to boot or install in strange ways, so check it before you write the USB stick.
+
+The box under each **Download** button is labelled with the algorithm it uses, for example **SHA1 Checksum**. Compute the same kind of checksum of your file and compare the two strings. The commands below use SHA-1; if the page says SHA256, use the SHA-256 variant shown under each command.
+
+<Tabs syncKey="os">
+<TabItem label="Linux">
+
+Open a terminal in the folder that holds the ISO and run:
+
+```sh
+sha1sum alg-plasma-2026.12-x86_64.iso
+```
+
+For SHA-256, use `sha256sum` instead of `sha1sum`.
+
+</TabItem>
+<TabItem label="Windows">
+
+Open PowerShell in the folder that holds the ISO (in File Explorer, Shift + right-click the folder background and choose **Open PowerShell window here** or **Open in Terminal**) and run:
+
+```powershell
+Get-FileHash -Algorithm SHA1 .\alg-plasma-2026.12-x86_64.iso
+```
+
+For SHA-256, use `-Algorithm SHA256`. PowerShell prints the checksum in capital letters; that doesn't matter, compare the characters only.
+
+</TabItem>
+<TabItem label="macOS">
+
+Open Terminal, change to the folder that holds the ISO (usually `cd ~/Downloads`) and run:
+
+```sh
+shasum -a 1 alg-plasma-2026.12-x86_64.iso
+```
+
+For SHA-256, use `shasum -a 256`.
+
+</TabItem>
+</Tabs>
+
+Replace the file name with the one you downloaded. The command prints a long string of letters and digits:
+
+- If it matches the checksum on the downloads page, the file is intact.
+- If it doesn't, delete the file and download it again. If the checksum still differs, tell the ALG team (see [where to get help](/getting-started/first-steps/#get-help)).
+
+## Next step
+
+[Make a bootable USB](/getting-started/bootable-usb/).
