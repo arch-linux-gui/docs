@@ -1,6 +1,8 @@
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 # Allow this job to clone the repo and create a page deployment
@@ -9,12 +11,21 @@ permissions:
   pages: write
   id-token: write
 
+# One Pages deployment at a time. Don't cancel a deployment that is already
+# running; a newer push queues behind it (older queued runs are replaced).
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v7
+        with:
+          # Full history, so Starlight's "Last updated" dates come from git.
+          fetch-depth: 0
       - name: Install, build, and upload your site
         uses: withastro/action@v6
         with:
